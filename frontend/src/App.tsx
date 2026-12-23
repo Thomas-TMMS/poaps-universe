@@ -1,3 +1,5 @@
+import Wallet from "./Wallet";
+import Farm from "./Farm";
 import Icon from "./Icon";
 import Sky from "./Sky";
 import { useRef, useEffect, useState } from "react";
@@ -6,6 +8,7 @@ import { id, readPlanet, type Planet } from "./planet";
 
 const worlds = ["Genesis", "Thalassa", "Ember"];
 export default function App() {
+  const [farm, land] = useState(false);
   const [active, select] = useState(-1);
   const [paused, pause] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -71,8 +74,8 @@ export default function App() {
     select(i);
   }
   useEffect(() => {
-    motion.current = paused;
-  }, [paused]);
+    motion.current = paused || farm;
+  }, [paused, farm]);
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(() => tell(""), 4500);
@@ -260,188 +263,220 @@ export default function App() {
     };
   }, []);
   return (
-    <main className={paused ? "paused" : ""}>
-      <Sky />
-      <header>
-        <div className="brand">
-          <Icon name="orbit" />
-          POAPS <em>Universe</em>
-        </div>
-        <nav className={menu ? "open" : ""}>
-          {["Galaxy", "My Planet", "Missions", "Leaderboard"].map(
-            (title, i) => (
-              <button
-                key={title}
-                onClick={() => {
-                  toggle(false);
-                  if (i === 0) {
-                    close();
-                    reset();
-                  } else if (i === 1) visit(0);
-                  else tell(title + " · Coming in a future release");
-                }}
-              >
-                {title}
-              </button>
-            ),
-          )}
-        </nav>
-        <button
-          className="wallet"
-          onClick={() =>
-            tell("Wallet connection is coming soon. This preview is read-only.")
-          }
-        >
-          <Icon name="wallet" />
-          Connect Wallet
-        </button>
-        <button
-          className="menu"
-          aria-label="Menu"
-          aria-expanded={menu}
-          onClick={() => toggle(!menu)}
-        >
-          <Icon name={menu ? "close" : "menu"} />
-        </button>
-      </header>
-      <section ref={viewport} aria-label="Orbit map">
-        <div className="system" ref={system}>
-          {worlds.map((w) => (
-            <div key={w} className="track" />
-          ))}
-          <div className="sun">
-            <div className="corona" />
-            <Globe kind={3} health={100} paused={paused} />
-            <svg viewBox="0 0 64 64" aria-label="Stellar">
-              <path
-                d="M11 33A21 21 0 0 1 50 21L5 44M53 31A21 21 0 0 1 14 43L59 20M5 35 59 7M5 57 59 29"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-            </svg>
+    <>
+      <main inert={farm} className={paused ? "paused" : ""}>
+        <Sky />
+        <header>
+          <div className="brand">
+            <Icon name="orbit" />
+            POAPS <em>Universe</em>
           </div>
-          {worlds.map((w, i) => (
-            <button
-              key={w}
-              className={"planet p" + i}
-              aria-pressed={i === active}
-              onClick={() => visit(i)}
-            >
-              <Globe kind={i} health={data?.health ?? 50} paused={paused} />
-              {i === 1 && <div className="rings" />}
-              {i !== 2 && <div className="moon" />}
-              <span>{w}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <div className="title">
-        <small>
-          <i /> STELLAR TESTNET
-        </small>
-        <h1>Stellar Galaxy</h1>
-      </div>
-      <footer>
-        <button
-          aria-label={paused ? "Resume motion" : "Pause motion"}
-          onClick={() => pause(!paused)}
-        >
-          <Icon name={paused ? "play" : "pause"} />
-        </button>
-        <button aria-label="Zoom out" onClick={() => scale(0.8)}>
-          <Icon name="minus" />
-        </button>
-        {zoom}%
-        <button aria-label="Zoom in" onClick={() => scale(1.25)}>
-          <Icon name="plus" />
-        </button>
-        <button aria-label="Reset view" onClick={reset}>
-          <Icon name="focus" />
-        </button>
-      </footer>
-      <div className="legend">Drag to explore　·　Scroll to zoom</div>
-      {active >= 0 && (
-        <aside>
-          <button className="close" aria-label="Close" onClick={close}>
-            <Icon name="close" />
+          <nav className={menu ? "open" : ""}>
+            {["Galaxy", "My Planet", "Missions", "Leaderboard"].map(
+              (title, i) => (
+                <button
+                  key={title}
+                  onClick={() => {
+                    toggle(false);
+                    if (i === 0) {
+                      close();
+                      reset();
+                    } else if (i === 1) visit(0);
+                    else tell(title + " · Coming in a future release");
+                  }}
+                >
+                  {title}
+                </button>
+              ),
+            )}
+          </nav>
+          <Wallet />
+          <button
+            className="menu"
+            aria-label="Menu"
+            aria-expanded={menu}
+            onClick={() => toggle(!menu)}
+          >
+            <Icon name={menu ? "close" : "menu"} />
           </button>
-          <small>
-            PLANET　0{active + 1}　 /　 {active ? "PREVIEW" : "STELLAR"}
-          </small>
-          <h2>{worlds[active]}</h2>
-          {active === 0 ? (
-            <>
-              <div className="line">
-                <b>{status === "Live" ? "● Live" : status}</b>
-                <button onClick={() => refresh(retry + 1)}>↻ Refresh</button>
-              </div>
-              {status === "Offline" && (
-                <p>
-                  Testnet unavailable.{" "}
-                  {data ? "Showing last known values." : "No live data."}
-                </p>
-              )}
-              <div className="line">
-                Planet health<strong>{data ? data.health + "%" : "—"}</strong>
-              </div>
-              <div className="bar">
-                <div style={{ width: (data?.health ?? 0) + "%" }} />
-              </div>
-              {["Planet XP", "Players", "Contributions", "Last activity"].map(
-                (s, i) => (
-                  <div className="line" key={s}>
-                    {s}
-                    <strong>
-                      {data
-                        ? [
-                            data.xp,
-                            data.players,
-                            data.contributions,
-                            new Date(
-                              data.last_activity * 1000,
-                            ).toLocaleTimeString(),
-                          ][i]
-                        : "—"}
-                    </strong>
-                  </div>
-                ),
-              )}
-              <a
-                target="_blank"
-                rel="noreferrer"
-                href={"https://lab.stellar.org/r/testnet/contract/" + id}
-              >
-                View Stellar contract ↗
-              </a>
+        </header>
+        <section ref={viewport} aria-label="Orbit map">
+          <div className="system" ref={system}>
+            {worlds.map((w) => (
+              <div key={w} className="track" />
+            ))}
+            <div className="sun">
+              <div className="corona" />
+              <Globe kind={3} health={100} paused={paused || farm} />
+              <svg viewBox="0 0 64 64" aria-label="Stellar">
+                <path
+                  d="M11 33A21 21 0 0 1 50 21L5 44M53 31A21 21 0 0 1 14 43L59 20M5 35 59 7M5 57 59 29"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+              </svg>
+            </div>
+            {worlds.map((w, i) => (
               <button
-                className="enter"
-                onClick={() =>
-                  tell(
-                    "Planet City is under construction. Landing opens in a future release.",
-                  )
-                }
+                key={w}
+                className={"planet p" + i}
+                aria-pressed={i === active}
+                onClick={() => visit(i)}
               >
-                Enter Planet <Icon name="arrow" />
+                <Globe
+                  kind={i}
+                  health={data?.health ?? 50}
+                  paused={paused || farm}
+                />
+                {i === 1 && <div className="rings" />}
+                {i !== 2 && <div className="moon" />}
+                <span>{w}</span>
               </button>
-            </>
-          ) : (
-            <>
-              <p>
-                This planet is a visual preview. Explore Genesis for live data.
-              </p>
-              <button className="enter" onClick={() => visit(0)}>
-                Explore Genesis <Icon name="arrow" />
-              </button>
-            </>
-          )}
-        </aside>
-      )}
-      {message && (
-        <div className="toast" role="status">
-          {message}
+            ))}
+          </div>
+        </section>
+        <div className="title">
+          <small>
+            <i /> STELLAR TESTNET
+          </small>
+          <h1>Stellar Galaxy</h1>
         </div>
+        <footer>
+          <button
+            aria-label={paused ? "Resume motion" : "Pause motion"}
+            onClick={() => pause(!paused)}
+          >
+            <Icon name={paused ? "play" : "pause"} />
+          </button>
+          <button aria-label="Zoom out" onClick={() => scale(0.8)}>
+            <Icon name="minus" />
+          </button>
+          {zoom}%
+          <button aria-label="Zoom in" onClick={() => scale(1.25)}>
+            <Icon name="plus" />
+          </button>
+          <button aria-label="Reset view" onClick={reset}>
+            <Icon name="focus" />
+          </button>
+        </footer>
+        <div className="legend">Drag to explore　·　Scroll to zoom</div>
+        {active >= 0 && (
+          <aside>
+            <button className="close" aria-label="Close" onClick={close}>
+              <Icon name="close" />
+            </button>
+            <small>
+              PLANET　0{active + 1}　 /　 {active ? "PREVIEW" : "STELLAR"}
+            </small>
+            <h2>{worlds[active]}</h2>
+            {active === 0 ? (
+              <>
+                <div className="line">
+                  <b>{status === "Live" ? "● Live" : status}</b>
+                  <button onClick={() => refresh(retry + 1)}>↻ Refresh</button>
+                </div>
+                {status === "Offline" && (
+                  <p>
+                    Testnet unavailable.{" "}
+                    {data ? "Showing last known values." : "No live data."}
+                  </p>
+                )}
+                <div className="line">
+                  Planet health<strong>{data ? data.health + "%" : "—"}</strong>
+                </div>
+                <div className="bar">
+                  <div style={{ width: (data?.health ?? 0) + "%" }} />
+                </div>
+                {["Planet XP", "Players", "Contributions", "Last activity"].map(
+                  (s, i) => (
+                    <div className="line" key={s}>
+                      {s}
+                      <strong>
+                        {data
+                          ? [
+                              data.xp,
+                              data.players,
+                              data.contributions,
+                              new Date(
+                                data.last_activity * 1000,
+                              ).toLocaleTimeString(),
+                            ][i]
+                          : "—"}
+                      </strong>
+                    </div>
+                  ),
+                )}
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href={"https://lab.stellar.org/r/testnet/contract/" + id}
+                >
+                  View Stellar contract ↗
+                </a>
+                <button
+                  className="enter"
+                  onClick={() => {
+                    const node = viewport.current?.querySelector(".p0");
+                    if (!node || paused) return land(true);
+                    const rect = node.getBoundingClientRect();
+                    const x = innerWidth / 2 - rect.x - rect.width / 2;
+                    const y = innerHeight / 2 - rect.y - rect.height / 2;
+
+                    const canvas = node.querySelector("canvas");
+                    if (!canvas) return land(true);
+                    const holder = canvas;
+                    const animation = holder.animate(
+                      [
+                        { translate: "0px 0px", scale: "1" },
+                        {
+                          translate: x + "px " + y + "px",
+                          scale: String(
+                            (1.6 * Math.hypot(innerWidth, innerHeight)) /
+                              rect.width,
+                          ),
+                        },
+                      ],
+                      { duration: 680, easing: "ease-in", fill: "forwards" },
+                    );
+                    animation.onfinish = () => {
+                      land(true);
+                      setTimeout(() => animation.cancel(), 540);
+                    };
+                  }}
+                >
+                  Enter Planet <Icon name="arrow" />
+                </button>
+              </>
+            ) : (
+              <>
+                <p>
+                  This planet is a visual preview. Explore Genesis for live
+                  data.
+                </p>
+                <button className="enter" onClick={() => visit(0)}>
+                  Explore Genesis <Icon name="arrow" />
+                </button>
+              </>
+            )}
+          </aside>
+        )}
+        {message && (
+          <div className="toast" role="status">
+            {message}
+          </div>
+        )}
+      </main>
+      {farm && (
+        <Farm
+          health={data?.health}
+          status={status}
+          back={() => {
+            land(false);
+            select(0);
+          }}
+        />
       )}
-    </main>
+    </>
   );
 }
