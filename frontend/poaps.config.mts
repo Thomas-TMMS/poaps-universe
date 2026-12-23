@@ -1,3 +1,4 @@
+import { chat } from "./chat.mts";
 import { defineConfig, type Connect } from "vite";
 import { readPlanet } from "./genesis.mts";
 import { preview, submit, check } from "./preview.mts";
@@ -58,9 +59,11 @@ export default defineConfig({
     {
       name: "genesis-testnet",
       configureServer(s) {
+        s.middlewares.use("/api/chat", chat);
         s.middlewares.use("/api/genesis", api);
       },
       configurePreviewServer(s) {
+        s.middlewares.use("/api/chat", chat);
         s.middlewares.use("/api/genesis", api);
       },
     },

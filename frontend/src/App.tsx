@@ -1,3 +1,4 @@
+import Chat from "./Chat";
 import Wallet from "./Wallet";
 import Farm from "./Farm";
 import Icon from "./Icon";
@@ -10,6 +11,9 @@ const worlds = ["Genesis", "Thalassa", "Ember"];
 export default function App() {
   const [address, setAddress] = useState<string>();
   const [farm, land] = useState(false);
+  useEffect(() => {
+    if (!address) land(false);
+  }, [address]);
   const [active, select] = useState(-1);
   const [paused, pause] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -418,6 +422,12 @@ export default function App() {
                 <button
                   className="enter"
                   onClick={() => {
+                    if (!address) {
+                      document
+                        .querySelector<HTMLButtonElement>("button.wallet")
+                        ?.click();
+                      return;
+                    }
                     const node = viewport.current?.querySelector(".p0");
                     if (!node || paused) return land(true);
                     const rect = node.getBoundingClientRect();
@@ -446,7 +456,8 @@ export default function App() {
                     };
                   }}
                 >
-                  Enter Planet <Icon name="arrow" />
+                  {address ? "Enter Planet" : "Connect Wallet to play"}{" "}
+                  <Icon name="arrow" />
                 </button>
               </>
             ) : (
@@ -462,15 +473,18 @@ export default function App() {
             )}
           </aside>
         )}
+        {!farm && (
+          <Chat name={address ? "Pilot_" + address.slice(-5) : undefined} />
+        )}
         {message && (
           <div className="toast" role="status">
             {message}
           </div>
         )}
       </main>
-      {farm && (
+      {farm && address && (
         <Farm
-          key={address || "guest"}
+          key={address}
           address={address}
           updated={() => refresh((n) => n + 1)}
           health={data?.health}
