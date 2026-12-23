@@ -1,0 +1,35 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Stellar local configuration
+.stellar/
+.soroban/
+identity/
+
+# Node.js
+node_modules/
+dist/
+.vite/
+
+# Rust
+target/
+rust-test/
+
+# Logs
+*.log
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
