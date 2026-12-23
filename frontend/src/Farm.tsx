@@ -1,8 +1,28 @@
+import { signGenesis } from "./Wallet";
+import { id } from "./planet";
+type Proposal = { hash: string; xdr: string; expires: number; fee: number };
+async function post(hash: string, signed?: string) {
+  const res = await fetch("/api/genesis", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ hash, signed }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw Error();
+  return (await res.json()).status as string;
+}
 import { useEffect, useState } from "react";
 import "./farm.css";
-const key = "poaps.genesis.guest.v1";
-const blank = { plots: [0, 0, 0, 0], count: 0 };
-function load() {
+const guestKey = "poaps.genesis.guest.v1";
+const blank = {
+  plots: [0, 0, 0, 0],
+  spent: 0,
+  pending: "",
+  until: 0,
+  last: "",
+  count: 0,
+};
+function load(key: string) {
   try {
     const x = JSON.parse(localStorage.getItem(key) || "null");
     if (
@@ -11,7 +31,7 @@ function load() {
       x.plots.every(Number.isFinite) &&
       Number.isSafeInteger(x.count)
     )
-      return x as typeof blank;
+      return { ...blank, ...x } as typeof blank;
   } catch {
     /* storage unavailable */
   }
@@ -214,16 +234,129 @@ function Island({ health }: { health: number }) {
   );
 }
 export default function Farm({
+  updated,
+  address,
   health,
   status,
   back,
 }: {
+  updated: () => void;
+  address?: string;
   health?: number;
   status: string;
   back: () => void;
 }) {
-  const [state, set] = useState(load),
-    [now, tick] = useState(Date.now),
+  const key = address ? "poaps.genesis.testnet." + address + ".v1" : guestKey;
+  const [result, display] = useState("");
+  const [busy, wait] = useState(false);
+  const [proposal, prepare] = useState<Proposal>();
+  const [state, set] = useState(() => load(key));
+  const energy = state.count - state.spent;
+  function persist(next: typeof state) {
+    localStorage.setItem(key, JSON.stringify(next));
+    set(next);
+  }
+  async function confirm(next: typeof state, tries = 1) {
+    for (let i = 0; i < tries; i++) {
+      const status = await post(next.pending);
+      if (status === "SUCCESS") {
+        persist({
+          ...next,
+          last: next.pending,
+          spent: next.spent + 4,
+          pending: "",
+        });
+        updated();
+        display("Confirmed · 4 energy used · Genesis updated");
+        return;
+      }
+      if (
+        status === "FAILED" ||
+        (status === "NOT_FOUND" && Date.now() > next.until * 1000 + 120000)
+      ) {
+        persist({ ...next, pending: "" });
+        display("Failed or expired. No energy used.");
+        return;
+      }
+      if (i + 1 < tries) await new Promise((r) => setTimeout(r, 2000));
+    }
+    display("Pending · Check status before trying again.");
+  }
+  async function contribute() {
+    if (busy || !address || error) return;
+    wait(true);
+    let submitted = !!state.pending;
+    try {
+      if (state.pending) {
+        await confirm(state);
+        return;
+      }
+      if (!proposal || energy < 4) return;
+      prepare(undefined);
+      if (proposal.expires * 1000 < Date.now() + 10000) {
+        display("Preview expired. Preview again.");
+        return;
+      }
+      display("Check Genesis · contribute in Varial on Testnet.");
+      const signed = await signGenesis(address, proposal.xdr);
+      const next = {
+        ...state,
+        pending: proposal.hash,
+        until: proposal.expires,
+      };
+      persist(next);
+      submitted = true;
+      display("Waiting for Stellar…");
+      const status = await post(next.pending, signed);
+      if (["INVALID", "ERROR", "TRY_AGAIN_LATER"].includes(status)) {
+        persist(state);
+        display("Not accepted. Preview again. No energy used.");
+        return;
+      }
+      await confirm(next, 8);
+    } catch {
+      display(
+        submitted
+          ? "Status unknown. Check status again."
+          : "Signing cancelled or unavailable. No energy used.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  async function simulate() {
+    if (!address || busy || energy < 4) return;
+    wait(true);
+    display("Checking Genesis…");
+    try {
+      const r = await fetch(
+        "/api/genesis?preview=" + encodeURIComponent(address),
+        { signal: AbortSignal.timeout(18000), cache: "no-store" },
+      );
+      if (!r.ok) throw Error();
+      const p = await r.json();
+      prepare(p);
+      if (p.name !== "Genesis" || !Number.isInteger(p.health)) throw Error();
+      display(
+        "Preview only · " +
+          p.health +
+          "% health · " +
+          p.xp +
+          " planet XP · " +
+          p.players +
+          " players · " +
+          p.contributions +
+          " contributions. Nothing sent.",
+      );
+    } catch {
+      display(
+        "Preview unavailable. Check your Testnet account, cooldown and server, then retry.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  const [now, tick] = useState(Date.now),
     [error, warn] = useState(false);
   useEffect(() => {
     const t = setInterval(() => tick(Date.now()), 300);
@@ -235,18 +368,18 @@ export default function Farm({
     } catch {
       warn(true);
     }
-  }, [state]);
+  }, [state, key]);
   useEffect(() => {
     const exit = (e: KeyboardEvent) => {
-      if (e.key === "Escape") back();
+      if (!busy && e.key === "Escape") back();
     };
     window.addEventListener("keydown", exit);
     return () => window.removeEventListener("keydown", exit);
-  }, [back]);
+  }, [back, busy]);
   return (
     <section className="farm">
       <div className="fbar">
-        <button autoFocus onClick={back}>
+        <button autoFocus disabled={busy} onClick={back}>
           ← Galaxy
         </button>
         <strong>Genesis</strong>
@@ -263,7 +396,7 @@ export default function Farm({
             <button
               key={i}
               aria-label={"Plot " + (i + 1) + " " + action}
-              disabled={left > 0}
+              disabled={left > 0 || busy || !!state.pending}
               className={"plot " + (end && !left ? "ripe" : "")}
               style={{
                 left: [50, 36, 64, 50][i] + "%",
@@ -347,11 +480,69 @@ export default function Farm({
         <span>
           Lv {1 + Math.floor(state.count / 5)}　{state.count * 10} XP
         </span>
+        <div className="farmProgress">
+          <div style={{ width: (state.count % 5) * 20 + "%" }} />
+        </div>
         <small>
           {error
-            ? "Storage unavailable · progress is temporary"
-            : "Guest farm · Local XP only · +10 per harvest"}
+            ? "Temporary storage only"
+            : address
+              ? address.slice(0, 4) + "…" + address.slice(-4) + " · Local farm"
+              : "Guest farm"}{" "}
+          · {50 - (state.count % 5) * 10} XP to level up
         </small>
+        {address && (
+          <>
+            <button
+              className="previewButton"
+              disabled={busy || error || energy < 4}
+              onClick={proposal || state.pending ? contribute : simulate}
+            >
+              <b>⚡ {energy} energy</b>
+              {busy
+                ? "Working…"
+                : state.pending
+                  ? "Check status"
+                  : proposal
+                    ? "Contribute · 4 energy"
+                    : energy < 4
+                      ? 4 - energy + " more to preview"
+                      : "Preview contribution →"}
+            </button>
+            {proposal && (
+              <small>
+                Testnet · Genesis {id.slice(0, 6)}…{id.slice(-6)} · contribute ·
+                Max fee {proposal.fee} XLM{" "}
+                <button
+                  style={{ display: "inline", color: "white" }}
+                  onClick={() => {
+                    prepare(undefined);
+                    display("");
+                  }}
+                >
+                  Cancel
+                </button>
+              </small>
+            )}
+            {(state.pending || state.last) && (
+              <a
+                style={{ color: "#85f2df", fontSize: 12 }}
+                target="_blank"
+                rel="noreferrer"
+                href={
+                  "https://stellar.expert/explorer/testnet/tx/" +
+                  (state.pending || state.last)
+                }
+              >
+                View {state.pending ? "pending" : "last confirmed"} transaction
+                ↗
+              </a>
+            )}
+            <small role="status">
+              {result || "Requires 4 energy · No signature or energy spent"}
+            </small>
+          </>
+        )}
       </div>
     </section>
   );

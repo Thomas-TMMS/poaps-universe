@@ -128,3 +128,58 @@
     animation: none;
   }
 }
+.farmProgress {
+  width: 100%;
+  margin-top: 9px;
+  height: 5px;
+  border-radius: 4px;
+  background: #283751;
+}
+.farmProgress div {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6dabff, #8effcb);
+  transition: width 0.25s;
+}
+.finfo .previewButton {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 11px 9px;
+  border-radius: 10px;
+  color: #10243a;
+  background: #91f5db;
+  margin-top: 10px;
+  pointer-events: auto;
+  font: 600 clamp(11px, 3vw, 14px) system-ui;
+}
+.finfo .previewButton:disabled {
+  background: #223450;
+  color: #c1d9ee;
+  cursor: default;
+}
+.finfo small {
+  overflow-wrap: anywhere;
+}
+@media (min-height: 501px) {
+  .farm .field {
+    width: min(97vw, 1180px, calc((100dvh - 335px) * 1.3));
+  }
+}
+@media (max-height: 500px) {
+  .farm .field {
+    margin-right: 170px;
+    width: min(calc(100vw - 175px), 110dvh);
+  }
+  .farm .finfo {
+    width: 165px;
+    max-height: 78dvh;
+    overflow: auto;
+    pointer-events: auto;
+  }
+  .finfo .previewButton {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

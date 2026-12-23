@@ -22,7 +22,26 @@ function client() {
       throw e;
     }));
 }
-export default function Wallet() {
+let connected: { topic: string; address: string } | undefined;
+export async function signGenesis(address: string, xdr: string) {
+  const current = connected;
+  if (!current || current.address !== address) throw Error();
+  const reply = await (
+    await client()
+  ).request<{ signedXDR: string }>({
+    topic: current.topic,
+    chainId: chain,
+    request: { method: "stellar_signXDR", params: { xdr } },
+  });
+  if (connected !== current || typeof reply?.signedXDR !== "string")
+    throw Error();
+  return reply.signedXDR;
+}
+export default function Wallet({
+  onAddress,
+}: {
+  onAddress: (a?: string) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const generation = useRef(0);
   const [qr, image] = useState("");
@@ -83,6 +102,8 @@ export default function Wallet() {
       const clear = ({ topic }: { topic: string }) => {
         if (topic !== s.topic) return;
         save(undefined);
+        connected = undefined;
+        onAddress();
         say("Session ended or changed. Reconnect to continue.");
         c.off("session_delete", clear);
         c.off("session_expire", clear);
@@ -97,6 +118,8 @@ export default function Wallet() {
       c.on("session_delete", clear);
       c.on("session_expire", clear);
       c.on("session_update", changed);
+      connected = { topic: s.topic, address: account.split(":")[2] };
+      onAddress(account.split(":")[2]);
       save({ topic: s.topic, address: account.split(":")[2] });
       say("");
     } catch {
@@ -146,13 +169,18 @@ export default function Wallet() {
         {session && (
           <>
             <p>{session.address}</p>
-            <p>Guest farming still uses local XP.</p>
+            <p>
+              Farm progress is saved for this address in this browser.
+              Contributions require your approval.
+            </p>
             <button
               className="enter"
               onClick={async () => {
                 try {
                   await disconnect(session.topic);
                   save(undefined);
+                  connected = undefined;
+                  onAddress();
                   dialog.current?.close();
                 } catch {
                   say("Check the session in Varial.");

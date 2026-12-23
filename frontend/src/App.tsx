@@ -8,6 +8,7 @@ import { id, readPlanet, type Planet } from "./planet";
 
 const worlds = ["Genesis", "Thalassa", "Ember"];
 export default function App() {
+  const [address, setAddress] = useState<string>();
   const [farm, land] = useState(false);
   const [active, select] = useState(-1);
   const [paused, pause] = useState(
@@ -290,7 +291,7 @@ export default function App() {
               ),
             )}
           </nav>
-          <Wallet />
+          <Wallet onAddress={setAddress} />
           <button
             className="menu"
             aria-label="Menu"
@@ -469,6 +470,9 @@ export default function App() {
       </main>
       {farm && (
         <Farm
+          key={address || "guest"}
+          address={address}
+          updated={() => refresh((n) => n + 1)}
           health={data?.health}
           status={status}
           back={() => {
