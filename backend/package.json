@@ -1,0 +1,21 @@
+{
+  "name": "poaps-backend",
+  "private": true,
+  "version": "0.5.2",
+  "type": "commonjs",
+  "main": "app.js",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0"
+  },
+  "overrides": {
+    "@stellar/stellar-sdk": {
+      "axios": "1.23.0"
+    }
+  }
+}

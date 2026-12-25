@@ -33,3 +33,6 @@ rust-test/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Deployment archives
+POAPS-*.zip
