@@ -12,7 +12,7 @@ export default function App() {
   const [address, setAddress] = useState<string>();
   const [farm, land] = useState(false);
   useEffect(() => {
-    if (!address) land(false);
+    land(false);
   }, [address]);
   const [active, select] = useState(-1);
   const [paused, pause] = useState(
@@ -422,12 +422,6 @@ export default function App() {
                 <button
                   className="enter"
                   onClick={() => {
-                    if (!address) {
-                      document
-                        .querySelector<HTMLButtonElement>("button.wallet")
-                        ?.click();
-                      return;
-                    }
                     const node = viewport.current?.querySelector(".p0");
                     if (!node || paused) return land(true);
                     const rect = node.getBoundingClientRect();
@@ -456,7 +450,7 @@ export default function App() {
                     };
                   }}
                 >
-                  {address ? "Enter Planet" : "Connect Wallet to play"}{" "}
+                  {address ? "Enter Planet" : "Play as Guest"}{" "}
                   <Icon name="arrow" />
                 </button>
               </>
@@ -482,9 +476,9 @@ export default function App() {
           </div>
         )}
       </main>
-      {farm && address && (
+      {farm && (
         <Farm
-          key={address}
+          key={address ?? "guest"}
           address={address}
           updated={() => refresh((n) => n + 1)}
           health={data?.health}

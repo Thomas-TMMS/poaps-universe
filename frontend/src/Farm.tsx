@@ -242,12 +242,14 @@ export default function Farm({
   back,
 }: {
   updated: () => void;
-  address: string;
+  address: string | undefined;
   health?: number;
   status: string;
   back: () => void;
 }) {
-  const key = "poaps.genesis.testnet." + address + ".v3";
+  const key = address
+    ? "poaps.genesis.testnet." + address + ".v3"
+    : "poaps.genesis.guest.v3";
   const [result, display] = useState("");
   const [busy, wait] = useState(false);
   const [proposal, prepare] = useState<Proposal>();
@@ -435,7 +437,15 @@ export default function Farm({
           <span>⚡ {energy}</span>
         </div>
         <div className="tools">
-          <Chat planet name={state.nickname || "Pilot_" + address.slice(-5)} />
+          <Chat
+            planet
+            guestName={state.nickname}
+            name={
+              address
+                ? state.nickname || "Pilot_" + address.slice(-5)
+                : undefined
+            }
+          />
           <button disabled={busy} onClick={() => show("build")}>
             ⬡ Build {plans.filter((p) => ready(state, p.id, now)).length}/
             {plans.length}
@@ -665,10 +675,12 @@ export default function Farm({
         <small>
           {error
             ? "Temporary storage only"
-            : address.slice(0, 4) +
-              "…" +
-              address.slice(-4) +
-              " · Saved on this device"}
+            : !address
+              ? "Guest · Saved in this browser only"
+              : address.slice(0, 4) +
+                "…" +
+                address.slice(-4) +
+                " · Saved on this device"}
         </small>
         {notice && <output key={notice}>{notice}</output>}
         {menu && (
@@ -736,7 +748,11 @@ export default function Farm({
                 }}
               >
                 <h2>Colony callsign</h2>
-                <p>Local to this wallet and browser</p>
+                <p>
+                  {address
+                    ? "Local to this wallet and browser"
+                    : "Guest callsign on this browser"}
+                </p>
                 <input
                   aria-label="Callsign"
                   name="name"
@@ -789,6 +805,12 @@ export default function Farm({
               </>
             )}
           </dialog>
+        )}
+        {!address && (
+          <small>
+            Guest progress stays separate. Return to Galaxy and connect a wallet
+            to play on Testnet.
+          </small>
         )}
         {address && (
           <>

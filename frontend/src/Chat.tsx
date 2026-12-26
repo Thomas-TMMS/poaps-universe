@@ -1,12 +1,32 @@
 import { useEffect, useState, useRef } from "react";
-type Line = { id: number; name: string; text: string };
+type Line = { id: number; name: string; text: string; guest: boolean };
 export default function Chat({
   name,
+  guestName,
   planet = false,
 }: {
   name?: string;
+  guestName?: string;
   planet?: boolean;
 }) {
+  const [fallback] = useState(() => {
+    try {
+      const key = "poaps.guest.chat";
+      const stored = sessionStorage.getItem(key);
+      if (stored && /^Pilot_[0-9a-f]{6}$/.test(stored)) return stored;
+      const pilot =
+        "Pilot_" +
+        crypto
+          .getRandomValues(new Uint32Array(1))[0]
+          .toString(16)
+          .padStart(8, "0")
+          .slice(0, 6);
+      sessionStorage.setItem(key, pilot);
+      return pilot;
+    } catch {
+      return "Visitor";
+    }
+  });
   const [open, toggle] = useState(false),
     [room, switchTo] = useState(planet ? "genesis" : "galaxy");
   return (
@@ -34,13 +54,28 @@ export default function Chat({
               ×
             </button>
           </div>
-          <Channel key={room} name={name} room={room} />
+          <Channel
+            key={room}
+            guest={!name}
+            name={
+              name || (room === "genesis" ? guestName || fallback : undefined)
+            }
+            room={room}
+          />
         </section>
       )}
     </div>
   );
 }
-function Channel({ name, room }: { name?: string; room: string }) {
+function Channel({
+  name,
+  room,
+  guest,
+}: {
+  guest: boolean;
+  name?: string;
+  room: string;
+}) {
   const url = "/api/chat?room=" + room;
   const [rows, set] = useState<Line[]>([]),
     [error, say] = useState(""),
@@ -83,7 +118,8 @@ function Channel({ name, room }: { name?: string; room: string }) {
         {!rows.length && <p>No messages yet.</p>}
         {rows.map((l) => (
           <p key={l.id}>
-            <b>{l.name}</b> {l.text}
+            <b>{l.name}</b>
+            {l.guest && <small> · Guest</small>} {l.text}
           </p>
         ))}
       </div>
@@ -100,13 +136,13 @@ function Channel({ name, room }: { name?: string; room: string }) {
               const r = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, text }),
+                body: JSON.stringify({ name, text, guest }),
                 signal: AbortSignal.timeout(5000),
               });
               if (!r.ok) {
                 say(
                   r.status === 429
-                    ? "Wait two seconds."
+                    ? "Please wait 5 seconds between messages."
                     : "Use plain text without links.",
                 );
                 return;
@@ -123,15 +159,15 @@ function Channel({ name, room }: { name?: string; room: string }) {
           <input
             name="text"
             required
-            maxLength={220}
+            maxLength={250}
             disabled={busy}
-            placeholder={"Message as " + name}
+            placeholder={guest ? "Guest · " + name : "Message as " + name}
             aria-label="Message"
           />
           <button disabled={busy}>Send</button>
         </form>
       ) : (
-        <small>Connect a wallet to write</small>
+        <small>Connect to write in Galaxy or ask for help in Genesis.</small>
       )}
       {error && <small role="alert">{error}</small>}
     </>

@@ -24,25 +24,31 @@ export const chat = async (req, res) => {
     )
       return end(403);
     let body = "";
+    req.setEncoding("utf8");
     for await (const chunk of req) {
       body += chunk;
       if (body.length > 2048) return end(413);
     }
-    const { name, text } = JSON.parse(body);
+    const { name, text, guest } = JSON.parse(body);
+    // Client-declared mode only. Neither display names nor wallets are authenticated.
+    if (typeof guest !== "boolean") return end(400);
+    if (guest && room !== "genesis") return end(403);
     if (
       typeof name !== "string" ||
       !/^\w{2,16}$/.test(name) ||
       typeof text !== "string" ||
       !text.trim() ||
-      text.length > 220 ||
-      /https?:|www\.|[\u0000-\u001f\u202a-\u202e]/i.test(text)
+      text.length > 250 ||
+      /(?:https?|ftp|mailto):|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b|www\.|[\u0000-\u001f\u202a-\u202e]/i.test(
+        text,
+      )
     )
       return end(400);
     const ip = req.socket.remoteAddress || "local";
-    for (const [k, t] of recent) if (Date.now() - t > 1500) recent.delete(k);
+    for (const [k, t] of recent) if (Date.now() - t > 5000) recent.delete(k);
     if (recent.has(ip)) return end(429);
     recent.set(ip, Date.now());
-    lines.push({ id: ++seq, name, text: text.trim() });
+    lines.push({ id: ++seq, name, guest, text: text.trim() });
     if (lines.length > 60) lines.shift();
     end(200, lines);
   } catch {
