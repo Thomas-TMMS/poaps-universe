@@ -1,16 +1,46 @@
+import { Store } from "./Store";
 import Chat from "./Chat";
 import Wallet from "./Wallet";
 import Farm from "./Farm";
 import Icon from "./Icon";
 import Sky from "./Sky";
-import { useRef, useEffect, useState } from "react";
+import { useMemo, useRef, useEffect, useState } from "react";
 import Globe from "./Globe";
 import { id, readPlanet, type Planet } from "./planet";
 
-import { Directory, Surface, planets as catalog, orbits } from "./Galaxy";
-const worlds = catalog.map((p) => p.name);
+import { Directory, Surface, sky, orbits as tracksBase } from "./Galaxy";
+import type { World } from "./registry";
 export default function App() {
   const [address, setAddress] = useState<string>();
+  const [rows, updateRows] = useState<World[]>([]);
+  const [notice, note] = useState("Reading registry…");
+  const [more, setMore] = useState(false);
+  const [request, sync] = useState(0);
+  const refreshRegistry = () => sync((x) => x + 1);
+  const catalog = useMemo(() => sky(rows), [rows]);
+  const worlds = catalog.map((p) => p.name);
+  const orbits = useMemo(
+    () => (rows.length ? [...tracksBase, 0.855] : tracksBase),
+    [rows.length],
+  );
+  useEffect(() => {
+    let live = true;
+    note("Reading registry…");
+    import("./registry")
+      .then((r) => r.search("", rows.length))
+      .then((page) => {
+        if (!live) return;
+        if (page.length) updateRows((old) => [...old, ...page]);
+        setMore(page.length === 5);
+        note("");
+      })
+      .catch(() => {
+        if (live) note("Registry unavailable. Retry below.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [request]);
   const [farm, land] = useState(false);
   useEffect(() => {
     land(false);
@@ -295,7 +325,7 @@ export default function App() {
       v.removeEventListener("wheel", wheel);
       window.removeEventListener("keydown", key);
     };
-  }, []);
+  }, [catalog, orbits]);
   return (
     <>
       <main inert={farm} className={paused ? "paused" : ""}>
@@ -353,7 +383,8 @@ export default function App() {
             </div>
             {worlds.map((w, i) => (
               <button
-                key={w}
+                key={i}
+                data-owned={i >= 20}
                 className={"planet p" + i}
                 aria-label={w}
                 style={
@@ -374,7 +405,7 @@ export default function App() {
                     paused={paused || farm}
                   />
                 ) : (
-                  <Surface index={i} />
+                  <Surface index={i < 20 ? i : rows[i - 20].offer.design - 1} />
                 )}
                 {i === 1 && <div className="rings" />}
                 {i < 2 && <div className="moon" />}
@@ -390,7 +421,14 @@ export default function App() {
           <h1>Stellar Galaxy</h1>
         </div>
         {directory ? (
-          <Directory visit={focusPlanet} />
+          <Directory
+            planets={catalog}
+            notice={notice}
+            more={more}
+            refresh={refreshRegistry}
+            address={address}
+            visit={focusPlanet}
+          />
         ) : (
           active < 0 && (
             <button
@@ -430,8 +468,12 @@ export default function App() {
               <Icon name="close" />
             </button>
             <small>
-              PLANET　{String(active + 1).padStart(2, "0")}　 /　{" "}
-              {active ? "PREVIEW" : "STELLAR"}
+              {active >= 20 ? "REGISTERED" : active ? "DESIGN" : "PLANET"}　
+              {String(rows[active - 20]?.offer.id ?? active + 1).padStart(
+                2,
+                "0",
+              )}
+              　 /　 {active ? "TESTNET" : "STELLAR"}
             </small>
             <h2>{worlds[active]}</h2>
             {active === 0 ? (
@@ -513,6 +555,32 @@ export default function App() {
                   <Icon name="arrow" />
                 </button>
               </>
+            ) : active >= 20 ? (
+              <div className="store">
+                <p>
+                  {catalog[active].category} ·{" "}
+                  {catalog[rows[active - 20].offer.design - 1].name} design ·{" "}
+                  {Number(rows[active - 20].offer.price) / 1e7} Testnet XLM
+                </p>
+                <small>
+                  {address === rows[active - 20].owner
+                    ? "YOUR PLANET"
+                    : "REGISTERED OWNER"}
+                </small>
+                <p>
+                  <code>{rows[active - 20].owner}</code>
+                </p>
+                <p>Colony access is coming soon.</p>
+                <button
+                  className="enter"
+                  onClick={() => {
+                    close();
+                    browse(true);
+                  }}
+                >
+                  Explore planets →
+                </button>
+              </div>
             ) : (
               <>
                 <div className="line">
@@ -525,7 +593,14 @@ export default function App() {
                   One-time price
                   <strong>{catalog[active].price} Testnet XLM</strong>
                 </div>
-                <p>Preview only. Planet purchases are not open yet.</p>
+                <Store
+                  purchased={refreshRegistry}
+                  key={String(active) + address}
+                  address={address}
+                  design={active + 1}
+                  price={catalog[active].price}
+                  tier={catalog[active].tier}
+                />
                 <button
                   onClick={() => {
                     close();
@@ -534,7 +609,7 @@ export default function App() {
                 >
                   Browse all planets →
                 </button>
-                <button className="enter" onClick={() => visit(0)}>
+                <button onClick={() => visit(0)}>
                   Explore Genesis <Icon name="arrow" />
                 </button>
               </>

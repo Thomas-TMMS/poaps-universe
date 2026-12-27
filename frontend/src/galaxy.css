@@ -141,3 +141,62 @@ main .directory {
     max-height: calc(100dvh - 70px);
   }
 }
+.store {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+  line-height: 1.55;
+}
+.store input {
+  width: 100%;
+  background: #121f38;
+  border: var(--border);
+  border-radius: 10px;
+  color: white;
+  font: inherit;
+  padding: 10px;
+  margin: 10px 0;
+}
+.store summary,
+.store a,
+.store button:not(.enter) {
+  cursor: pointer;
+  color: var(--mint);
+  padding: 8px 0;
+}
+.store details {
+  border-top: var(--border);
+  padding: 6px 0;
+}
+.store button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+main .planet[data-owned="true"] {
+  outline: 2px solid #78f6df;
+  outline-offset: 3px;
+}
+main .planet[data-owned="true"] span {
+  color: var(--mint);
+  border-color: #78f6df88;
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+main .sync {
+  color: var(--mint);
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+main .listing b,
+main aside h2 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+main aside .store {
+  position: static;
+  display: block;
+  touch-action: auto;
+  user-select: text;
+  cursor: auto;
+}

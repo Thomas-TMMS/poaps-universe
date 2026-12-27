@@ -1,3 +1,4 @@
+import type { World } from "./registry";
 import { useState, useEffect, useRef } from "react";
 import "./galaxy.css";
 
@@ -89,7 +90,40 @@ export function Surface({ index }: { index: number }) {
   return <canvas ref={ref} width={160} height={160} />;
 }
 
-export function Directory({ visit }: { visit: (i: number) => void }) {
+export function sky(rows: World[]) {
+  return [
+    ...planets.map((p) => ({
+      ...p,
+      registration: undefined as World | undefined,
+    })),
+    ...rows.map((registration, j) => {
+      const base = planets[registration.offer.design - 1];
+      return {
+        ...base,
+        registration,
+        name: registration.name,
+        orbit: 3,
+        phase: 2.1 + j * 2.39996323,
+      };
+    }),
+  ];
+}
+export function Directory({
+  planets,
+  notice,
+  more,
+  refresh,
+
+  visit,
+  address,
+}: {
+  planets: ReturnType<typeof sky>;
+  notice: string;
+  more: boolean;
+  refresh: () => void;
+  address?: string;
+  visit: (i: number) => void;
+}) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const matches = planets
@@ -97,7 +131,13 @@ export function Directory({ visit }: { visit: (i: number) => void }) {
     .filter(
       (p) =>
         (filter === "All" ||
-          (filter === "Available" ? p.tier > 0 : p.category === filter)) &&
+          (filter === "Available"
+            ? p.tier > 0 && !p.registration
+            : filter === "Registered"
+              ? !!p.registration
+              : filter === "My purchases"
+                ? !!address && p.registration?.owner === address
+                : p.category === filter)) &&
         p.name.toLowerCase().includes(query.trim().toLowerCase()),
     );
   return (
@@ -111,19 +151,27 @@ export function Directory({ visit }: { visit: (i: number) => void }) {
       </button>
       <small>STELLAR TESTNET</small>
       <h2>Explore planets</h2>
-      <input
-        type="search"
-        autoFocus
-        aria-label="Search planets"
-        placeholder="Search by planet name"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && matches.length === 1) visit(matches[0].i);
-        }}
-      />
+      {
+        <input
+          type="search"
+          autoFocus
+          aria-label="Search planets"
+          placeholder="Search by planet name"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && matches.length === 1) visit(matches[0].i);
+          }}
+        />
+      }
       <div className="categories">
-        {["All", "Available", ...tiers].map((t) => (
+        {[
+          "All",
+          "Available",
+          "Registered",
+          ...(address ? ["My purchases"] : []),
+          ...tiers,
+        ].map((t) => (
           <button
             key={t}
             aria-pressed={t === filter}
@@ -134,17 +182,31 @@ export function Directory({ visit }: { visit: (i: number) => void }) {
         ))}
       </div>
       <p>
-        {matches.length} of {planets.length} · Prices are previews only
+        {matches.length} of {planets.length} loaded · Testnet
       </p>
+      {notice && <p role="status">{notice}</p>}
+      <button className="sync" onClick={refresh}>
+        {more ? "Load more registrations" : "Refresh registry ↻"}
+      </button>
       {matches.map((p) => (
-        <button className="listing" key={p.name} onClick={() => visit(p.i)}>
+        <button className="listing" key={p.i} onClick={() => visit(p.i)}>
           <div style={{ backgroundColor: p.color }} />
           <b>{p.name}</b>
-          <span>{p.category}</span>
-          <strong>{p.price ? p.price + " XLM" : "Play"}</strong>
+          <span>
+            {p.registration ? "#" + p.registration.offer.id : p.category}
+          </span>
+          <strong>
+            {p.registration
+              ? p.registration.owner === address
+                ? "Owned"
+                : "Registered"
+              : p.price
+                ? p.price + " XLM"
+                : "Play"}
+          </strong>
         </button>
       ))}
-      {!matches.length && <p>Try a different name or category.</p>}
+      {!matches.length && <p>No match among loaded planets.</p>}
     </aside>
   );
 }
