@@ -7,13 +7,15 @@ import { useRef, useEffect, useState } from "react";
 import Globe from "./Globe";
 import { id, readPlanet, type Planet } from "./planet";
 
-const worlds = ["Genesis", "Thalassa", "Ember"];
+import { Directory, Surface, planets as catalog, orbits } from "./Galaxy";
+const worlds = catalog.map((p) => p.name);
 export default function App() {
   const [address, setAddress] = useState<string>();
   const [farm, land] = useState(false);
   useEffect(() => {
     land(false);
   }, [address]);
+  const [directory, browse] = useState(false);
   const [active, select] = useState(-1);
   const [paused, pause] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -70,10 +72,30 @@ export default function App() {
     a.z = z;
   };
   const close = () => {
+    browse(false);
     toggle(false);
     select(-1);
     tell("");
   };
+  function focusPlanet(i: number) {
+    const view = viewport.current;
+    const target = system.current?.querySelector<HTMLElement>(".p" + i);
+    if (view && target) {
+      const box = view.getBoundingClientRect();
+      const body = target.getBoundingClientRect();
+      const a = cam.current;
+      const ratio = 1.35 / a.z;
+      const mobile = innerWidth <= 600 && innerHeight > 540;
+      a.x =
+        (a.x + box.left + box.width / 2 - body.left - body.width / 2) * ratio -
+        (mobile ? 0 : Math.min(175, box.width * 0.22));
+      a.y =
+        (a.y + box.top + box.height / 2 - body.top - body.height / 2) * ratio -
+        (mobile ? box.height * 0.25 : 0);
+      a.z = 1.35;
+    }
+    visit(i);
+  }
   function visit(i: number) {
     close();
     select(i);
@@ -178,8 +200,8 @@ export default function App() {
       if (!motion.current) time.current += Math.min(70, now - last) / 1000;
       last = now;
       const a = cam.current;
-      a.x = Math.max(-w * a.z * 0.54, Math.min(w * a.z * 0.54, a.x));
-      a.y = Math.max(-h * a.z * 0.54, Math.min(h * a.z * 0.54, a.y));
+      a.x = Math.max(-w * a.z * 0.64, Math.min(w * a.z * 0.64, a.x));
+      a.y = Math.max(-h * a.z * 0.64, Math.min(h * a.z * 0.64, a.y));
       const stamp = [w, h, a.x, a.y, a.z, time.current].join("/");
       if (previous === stamp) return;
       previous = stamp;
@@ -187,7 +209,7 @@ export default function App() {
       s.style.transform = "translate(" + a.x + "px," + a.y + "px)";
       const rx = w * 0.406 * a.z,
         ry = h * 0.38 * a.z;
-      const r = Math.min(w * 0.092, h * 0.125, 146) * a.z;
+      const r = Math.min(w * 0.083, h * 0.092, 116) * a.z;
       function pos(el: HTMLElement, x: number, y: number, size: number) {
         el.style.width = size * 2 + "px";
         el.style.height = size * 2 + "px";
@@ -195,19 +217,22 @@ export default function App() {
           "translate(" + (x - size) + "px," + (y - size) + "px)";
       }
       pos(star, 0, 0, r);
-      const angle = w > h ? -0.13 : 0.09;
+      const angle = w > h ? -0.055 : 0.045;
+      tracks.forEach((tr, i) => {
+        const f = orbits[i];
+        tr.style.width = 2 * f * rx + "px";
+        tr.style.height = 2 * f * ry + "px";
+        tr.style.transform = "translate(-50%,-50%) rotate(" + angle + "rad)";
+      });
       const bodies = planets.map((el, i) => {
-        const f = [0.72, 1, 0.46][i],
-          t = [2.6, -0.49, 1.04][i] + time.current * 0.021;
+        const body = catalog[i],
+          f = orbits[body.orbit],
+          t = body.phase + time.current * (0.015 - 0.003 * body.orbit);
         const dx = rx * f * Math.cos(t),
           dy = ry * f * Math.sin(t);
         const x = dx * Math.cos(angle) - dy * Math.sin(angle),
           y = dx * Math.sin(angle) + dy * Math.cos(angle);
-        const radius = r * [0.79, 0.57, 0.37][i];
-        const tr = tracks[i];
-        tr.style.width = 2 * f * rx + "px";
-        tr.style.height = 2 * f * ry + "px";
-        tr.style.transform = "translate(-50%,-50%) rotate(" + angle + "rad)";
+        const radius = r * (i === 0 ? 0.75 : body.size * 0.0057);
         pos(el, x, y, radius);
         el.style.setProperty("--tilt", Math.atan2(y, x) + "rad");
         return { x, y, radius };
@@ -251,7 +276,11 @@ export default function App() {
         }
         tag.style.left = radius + chosen[0] + "px";
         tag.style.top = radius + chosen[1] + "px";
-        labels.push({ x: x + chosen[0], y: y + chosen[1] });
+        const tight =
+          i !== 0 &&
+          (best > 0 || (w < 700 && a.z < 1.6) || (h < 500 && a.z < 1.3));
+        el.dataset.tight = String(tight);
+        if (!tight) labels.push({ x: x + chosen[0], y: y + chosen[1] });
       });
     }
     frame = requestAnimationFrame(draw);
@@ -307,7 +336,7 @@ export default function App() {
         </header>
         <section ref={viewport} aria-label="Orbit map">
           <div className="system" ref={system}>
-            {worlds.map((w) => (
+            {orbits.map((w) => (
               <div key={w} className="track" />
             ))}
             <div className="sun">
@@ -326,16 +355,29 @@ export default function App() {
               <button
                 key={w}
                 className={"planet p" + i}
+                aria-label={w}
+                style={
+                  i < 3
+                    ? undefined
+                    : {
+                        background: catalog[i].color,
+                        boxShadow: "0 0 17px " + catalog[i].color + "55",
+                      }
+                }
                 aria-pressed={i === active}
                 onClick={() => visit(i)}
               >
-                <Globe
-                  kind={i}
-                  health={data?.health ?? 50}
-                  paused={paused || farm}
-                />
+                {i < 3 ? (
+                  <Globe
+                    kind={i}
+                    health={data?.health ?? 50}
+                    paused={paused || farm}
+                  />
+                ) : (
+                  <Surface index={i} />
+                )}
                 {i === 1 && <div className="rings" />}
-                {i !== 2 && <div className="moon" />}
+                {i < 2 && <div className="moon" />}
                 <span>{w}</span>
               </button>
             ))}
@@ -347,6 +389,22 @@ export default function App() {
           </small>
           <h1>Stellar Galaxy</h1>
         </div>
+        {directory ? (
+          <Directory visit={focusPlanet} />
+        ) : (
+          active < 0 && (
+            <button
+              className="browse"
+              onClick={() => {
+                close();
+                browse(true);
+              }}
+            >
+              <Icon name="orbit" />
+              Explore · {catalog.length}
+            </button>
+          )
+        )}
         <footer>
           <button
             aria-label={paused ? "Resume motion" : "Pause motion"}
@@ -372,7 +430,8 @@ export default function App() {
               <Icon name="close" />
             </button>
             <small>
-              PLANET　0{active + 1}　 /　 {active ? "PREVIEW" : "STELLAR"}
+              PLANET　{String(active + 1).padStart(2, "0")}　 /　{" "}
+              {active ? "PREVIEW" : "STELLAR"}
             </small>
             <h2>{worlds[active]}</h2>
             {active === 0 ? (
@@ -456,10 +515,25 @@ export default function App() {
               </>
             ) : (
               <>
-                <p>
-                  This planet is a visual preview. Explore Genesis for live
-                  data.
-                </p>
+                <div className="line">
+                  Category<strong>{catalog[active].category}</strong>
+                </div>
+                <div className="line">
+                  Starting size<strong>{catalog[active].size}%</strong>
+                </div>
+                <div className="line">
+                  One-time price
+                  <strong>{catalog[active].price} Testnet XLM</strong>
+                </div>
+                <p>Preview only. Planet purchases are not open yet.</p>
+                <button
+                  onClick={() => {
+                    close();
+                    browse(true);
+                  }}
+                >
+                  Browse all planets →
+                </button>
                 <button className="enter" onClick={() => visit(0)}>
                   Explore Genesis <Icon name="arrow" />
                 </button>

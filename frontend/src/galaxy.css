@@ -1,0 +1,143 @@
+main .sun svg {
+  inset: 30%;
+  width: 40%;
+  opacity: 0.48;
+}
+main .planet span {
+  white-space: nowrap;
+  letter-spacing: 0.1px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+main
+  .planet[data-tight="true"]:not(
+    .p0,
+    :hover,
+    :focus-visible,
+    [aria-pressed="true"]
+  )
+  span {
+  visibility: hidden;
+}
+main .planet[aria-pressed="true"] {
+  outline: 1px solid #8cf6dd;
+  outline-offset: 5px;
+}
+main .planet:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 100%;
+  height: 100%;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+}
+main .browse {
+  position: absolute;
+  right: 3.3vw;
+  top: calc(var(--head) + 3.4vh);
+  background: #09162beb;
+  border: var(--border);
+  color: var(--mint);
+  border-radius: 24px;
+  padding: 11px 17px;
+  gap: 10px;
+  font-size: 14px;
+}
+main .directory {
+  width: min(380px, 94vw);
+  padding: 20px;
+  max-height: calc(100dvh - 164px);
+  overscroll-behavior: contain;
+}
+.directory h2 {
+  font-size: 30px;
+}
+.directory input {
+  background: #121f38;
+  border: var(--border);
+  border-radius: 10px;
+  color: white;
+  width: 100%;
+  font-size: 16px;
+  padding: 11px;
+  margin: 12px 0;
+}
+.categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.categories button {
+  border: var(--border);
+  border-radius: 18px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.categories button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #082433;
+}
+.directory p,
+.listing span {
+  color: #afc3df;
+  font-size: 12px;
+}
+.listing {
+  width: 100%;
+  gap: 9px;
+  border-top: var(--border);
+  padding: 12px 0;
+  font-size: 14px;
+}
+.listing div {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-image: radial-gradient(
+    at 25% 22%,
+    #fff8,
+    transparent 30%,
+    #061127ed 76%
+  );
+}
+.listing strong {
+  margin-left: auto;
+  color: var(--mint);
+  font-size: 13px;
+}
+.listing:hover,
+.categories button:hover,
+.browse:hover {
+  background: #233955;
+  color: white;
+}
+@media (max-width: 700px) {
+  main .browse {
+    top: 81px;
+    font-size: 12px;
+    padding: 9px 11px;
+    gap: 4px;
+  }
+  main .directory {
+    right: 3vw;
+    max-height: 74dvh;
+  }
+  main .planet span {
+    font-size: 11px;
+  }
+  main .title h1 {
+    font-size: 23px;
+  }
+}
+@media (max-height: 540px) {
+  main .browse {
+    top: 54px;
+  }
+  main .directory {
+    max-height: calc(100dvh - 70px);
+  }
+}
