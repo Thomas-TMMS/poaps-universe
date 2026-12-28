@@ -353,6 +353,16 @@ export default function App() {
                 </button>
               ),
             )}
+            <a
+              className="demo-link"
+              href="https://poaps.net/demo/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="How to play (opens in a new tab)"
+              onClick={() => toggle(false)}
+            >
+              How to play
+            </a>
           </nav>
           <Wallet onAddress={setAddress} />
           <button

@@ -1,12 +1,16 @@
 # POAPS Universe
 
-**Where communities come alive.** | v0.7.6 | Stellar Hacks: Full Orbit
+**Where communities come alive.** | v0.7.7 | Stellar Hacks: Full Orbit
 
-[Play the live demo](https://poaps.net/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
+[Watch the demo (3:34)](https://poaps.net/demo/) · [Play on Genesis](https://poaps.net/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
 
 **What brings a community back after a campaign ends?** On Genesis, the first playable planet in POAPS Universe, everyone shares one health meter. Grow Solar Berries in your own colony, harvest them after 15 seconds and decide when to spend your energy to help the whole planet. Other players can see your contribution even if they have never visited your colony.
 
-**Start without a wallet.** Guests can farm, build and chat. A funded Stellar Testnet wallet lets you contribute to Genesis or register a planet of your own. Purchased planets appear in the galaxy with a public ownership record. **Only Genesis currently supports gameplay.** All payments use Testnet XLM.
+**Genesis is the only playable planet today.** Open **Explore → Live → Genesis → Play as Guest** to farm, build and chat for free. No wallet or purchase is required.
+
+**For contributions and purchases**, use Varial with a funded Stellar Testnet account. Use Testnet XLM only. [Connect Varial](https://poaps.net/demo/#wallet) · [How to buy a planet](https://poaps.net/demo/#buy)
+
+**What does ownership mean?** Today, a purchase registers a public planet name and owner on Stellar Testnet. Gameplay on purchased planets is planned. The goal is for you and your community to play together on your own planet, each growing a personal colony and contributing to the same planet’s health.
 
 ## What I built during Stellar Hacks: Full Orbit
 
@@ -67,7 +71,7 @@ The planet API caches reads for five seconds. Other players can contribute while
 
 ## Register a planet on Testnet
 
-1. Connect a funded Testnet wallet on [poaps.net](https://poaps.net/). Open **Explore → Available** and choose a design.
+1. Connect Varial with a funded Stellar Testnet account on [poaps.net](https://poaps.net/). Open **Explore → Available** and choose a design.
 2. Enter a public name of 3–24 ASCII letters or digits, optionally separated by single spaces, hyphens or underscores. Names are case-insensitive for uniqueness. Try `POAPS Planet` to check duplicate rejection, then choose a unique name.
 3. Select **Preview purchase**. Review the offer ID, permanent name, price and maximum fee. You can stop here without signing.
 4. To proceed, select **Confirm purchase**. Verify the requesting domain, Testnet network, registry ID and amount in your wallet. Reject any untrusted or unclear request. After confirmation, save **View transaction** before leaving the receipt.

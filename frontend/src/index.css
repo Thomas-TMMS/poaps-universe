@@ -94,6 +94,21 @@ nav button {
   height: 100%;
   padding: 0 4px;
 }
+nav .demo-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  margin: 0;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--mint);
+  text-decoration: none;
+}
+nav .demo-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 nav button:first-child {
   color: var(--mint);
   box-shadow: inset 0 -2px var(--mint);
@@ -426,7 +441,7 @@ a {
   z-index: 7;
   color: var(--mint);
 }
-@media (max-width: 910px) {
+@media (max-width: 1040px) {
   main {
     --head: 64px;
   }
