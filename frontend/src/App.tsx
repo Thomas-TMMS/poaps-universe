@@ -41,9 +41,12 @@ export default function App() {
       live = false;
     };
   }, [request]);
+  const invite = useRef(new URLSearchParams(location.search).get("planet"));
+  const [community, setCommunity] = useState<World>();
   const [farm, land] = useState(false);
   useEffect(() => {
     land(false);
+    setCommunity(undefined);
   }, [address]);
   const [directory, browse] = useState(false);
   const [active, select] = useState(-1);
@@ -126,6 +129,21 @@ export default function App() {
     }
     visit(i);
   }
+  useEffect(() => {
+    const target = invite.current;
+    if (!target || notice) return;
+    const i = rows.findIndex(w => String(w.offer.id) === target);
+    if (i < 0 && more && rows.length < 50 && /^[1-9]\d{0,9}$/.test(target)) {
+      refreshRegistry();
+      return;
+    }
+    invite.current = null;
+    const url = new URL(location.href);
+    url.searchParams.delete("planet");
+    history.replaceState(null, "", url);
+    if (i >= 0) focusPlanet(i + 20);
+    else tell("Planet not found in loaded registrations. Check Explore.");
+  }, [rows, notice, more]);
   function visit(i: number) {
     close();
     select(i);
@@ -580,7 +598,19 @@ export default function App() {
                 <p>
                   <code>{rows[active - 20].owner}</code>
                 </p>
-                <p>Colony access is coming soon.</p>
+                <p>Grow your own colony and chat here. Progress stays in this browser.</p>
+                <button className="enter" onClick={()=>{
+                  setCommunity(rows[active-20]);
+                  land(true);
+                }}>{address ? "Enter Planet" : "Play as Guest"} →</button>
+                <button className="enter" onClick={async ()=>{
+                  const url = new URL(location.pathname, location.origin);
+                  url.searchParams.set("planet", String(rows[active-20].offer.id));
+                  try {
+                    await navigator.clipboard.writeText(url.href);
+                    tell("Invite link copied");
+                  } catch { window.prompt("Copy invite link",url.href); }
+                }}>Copy invite link</button>
                 <button
                   className="enter"
                   onClick={() => {
@@ -637,14 +667,16 @@ export default function App() {
       </main>
       {farm && (
         <Farm
-          key={address ?? "guest"}
+          community={community}
+          key={(community?.offer.id ?? "genesis")+"."+(address ?? "guest")}
           address={address}
           updated={() => refresh((n) => n + 1)}
           health={data?.health}
           status={status}
           back={() => {
             land(false);
-            select(0);
+            if (!community) select(0);
+            setCommunity(undefined);
           }}
         />
       )}

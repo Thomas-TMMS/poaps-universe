@@ -235,19 +235,21 @@ function Island({
   );
 }
 export default function Farm({
+  community,
   updated,
   address,
   health,
   status,
   back,
 }: {
+  community?: {name:string; offer:{id:number}};
   updated: () => void;
   address: string | undefined;
   health?: number;
   status: string;
   back: () => void;
 }) {
-  const key = address
+  const key = community ? "poaps.community.testnet."+community.offer.id+"."+(address ?? "guest")+".v1" : address
     ? "poaps.genesis.testnet." + address + ".v3"
     : "poaps.genesis.guest.v3";
   const [result, display] = useState("");
@@ -308,7 +310,7 @@ export default function Farm({
     display("Pending · Check status before trying again.");
   }
   async function contribute() {
-    if (busy || !address || error) return;
+    if (community || busy || !address || error) return;
     wait(true);
     let submitted = !!state.pending;
     try {
@@ -350,7 +352,7 @@ export default function Farm({
     }
   }
   async function simulate() {
-    if (!address || busy || energy < 4) return;
+    if (community || !address || busy || energy < 4) return;
     wait(true);
     display("Checking Genesis…");
     try {
@@ -426,7 +428,7 @@ export default function Farm({
           {state.nickname || "Set callsign"} ✎
         </button>
         <span>
-          Genesis · {health === undefined ? "—" : health + "%"} · {status}
+          {community ? community.name : <>Genesis · {health === undefined ? "—" : health + "%"} · {status}</>}
         </span>
       </div>
       <div className="station">
@@ -439,6 +441,7 @@ export default function Farm({
         <div className="tools">
           <Chat
             planet
+            localRoom={community ? "planet-"+community.offer.id : undefined}
             guestName={state.nickname}
             name={
               address
@@ -806,13 +809,14 @@ export default function Farm({
             )}
           </dialog>
         )}
-        {!address && (
+        {community && <small>Local colony · Shared contributions are only available on Genesis.</small>}
+        {!community && !address && (
           <small>
             Guest progress stays separate. Return to Galaxy and connect a wallet
             to play on Testnet.
           </small>
         )}
-        {address && (
+        {!community && address && (
           <>
             <button
               className="previewButton"

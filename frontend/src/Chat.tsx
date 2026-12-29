@@ -4,10 +4,12 @@ export default function Chat({
   name,
   guestName,
   planet = false,
+  localRoom = "genesis",
 }: {
   name?: string;
   guestName?: string;
   planet?: boolean;
+  localRoom?: string;
 }) {
   const [fallback] = useState(() => {
     try {
@@ -28,7 +30,7 @@ export default function Chat({
     }
   });
   const [open, toggle] = useState(false),
-    [room, switchTo] = useState(planet ? "genesis" : "galaxy");
+    [room, switchTo] = useState(planet ? localRoom : "galaxy");
   return (
     <div className={planet ? "comms" : "comms orbital"}>
       <button
@@ -41,7 +43,7 @@ export default function Chat({
       {open && (
         <section className="radioPanel" aria-label="Community chat">
           <div>
-            {["galaxy", "genesis"].map((r) => (
+            {["galaxy", localRoom].map((r) => (
               <button
                 key={r}
                 aria-pressed={room === r}
@@ -58,7 +60,7 @@ export default function Chat({
             key={room}
             guest={!name}
             name={
-              name || (room === "genesis" ? guestName || fallback : undefined)
+              name || (room === localRoom ? guestName || fallback : undefined)
             }
             room={room}
           />
@@ -167,7 +169,7 @@ function Channel({
           <button disabled={busy}>Send</button>
         </form>
       ) : (
-        <small>Connect to write in Galaxy or ask for help in Genesis.</small>
+        <small>Connect to write in Galaxy or write in the planet room.</small>
       )}
       {error && <small role="alert">{error}</small>}
     </>
