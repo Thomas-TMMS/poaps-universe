@@ -132,3 +132,104 @@ export async function submit(q: Quote, signed: string) {
 function hex(bytes: Uint8Array) {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+export const profileId = import.meta.env.VITE_PROFILE_CONTRACT_ID?.trim() || "";
+export const limits = {
+  description: 360,
+  welcome: 180,
+  website: 180,
+  logo: 180,
+  twitter: 64,
+  telegram: 80,
+  discord: 96,
+};
+export type Profile = Record<keyof typeof limits, string>;
+export const fields = Object.keys(limits) as (keyof Profile)[];
+export function emptyProfile(): Profile {
+  return {
+    description: "",
+    welcome: "",
+    website: "",
+    logo: "",
+    twitter: "",
+    telegram: "",
+    discord: "",
+  };
+}
+export function safeLink(field: keyof Profile, v: string) {
+  try {
+    const url = new URL(v);
+    if (url.protocol !== "https:" || url.username || url.password) return "";
+    if (field === "twitter" && !["x.com", "twitter.com"].includes(url.hostname))
+      return "";
+    if (field === "telegram" && url.hostname !== "t.me") return "";
+    if (
+      field === "discord" &&
+      !(
+        url.hostname === "discord.gg" ||
+        (url.hostname === "discord.com" && url.pathname.startsWith("/invite/"))
+      )
+    )
+      return "";
+    return url.href;
+  } catch {
+    return "";
+  }
+}
+function profileTx(account: Account, method: string, args: xdr.ScVal[]) {
+  return new TransactionBuilder(account, {
+    fee: "100",
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(new Contract(profileId).call(method, ...args))
+    .setTimeout(180)
+    .build();
+}
+async function inspect(method: string, ...args: xdr.ScVal[]) {
+  const r = await server.simulateTransaction(
+    profileTx(new Account(treasury, "0"), method, args),
+  );
+  if (!rpc.Api.isSimulationSuccess(r) || !r.result) throw Error("Read failed");
+  return scValToNative(r.result.retval);
+}
+export async function profileFor(id: number): Promise<Profile> {
+  if ((await inspect("registry")) !== registry.contractId())
+    throw Error("Wrong registry");
+  const p = await inspect("get_profile", u(id));
+  if (p == null) return emptyProfile();
+  if (fields.some((k) => typeof p[k] !== "string"))
+    throw Error("Invalid profile");
+  return p;
+}
+export async function profilePreview(
+  w: World,
+  buyer: string,
+  p: Profile,
+): Promise<Quote> {
+  if (
+    w.owner !== buyer ||
+    (await inspect("registry")) !== registry.contractId()
+  )
+    throw Error();
+  const tx = profileTx(await server.getAccount(buyer), "set_profile", [
+    u(w.offer.id),
+    new Address(buyer).toScVal(),
+    nativeToScVal(p, {
+      type: Object.fromEntries(fields.map((k) => [k, ["symbol", "string"]])),
+    }),
+  ]);
+  const r = await server.simulateTransaction(tx);
+  if (!rpc.Api.isSimulationSuccess(r) || !r.result) throw Error();
+  const saved = scValToNative(r.result.retval);
+  if (fields.some((k) => saved[k] !== p[k])) throw Error();
+  const ready = rpc.assembleTransaction(tx, r).build();
+  const fee = Number(ready.fee);
+  if (!Number.isSafeInteger(fee) || fee > 1000000 || fee <= 0) throw Error();
+  return {
+    buyer,
+    fee: fee / 1e7,
+    xdr: ready.toXDR(),
+    hash: hex(ready.hash()),
+    expires: Number(ready.timeBounds?.maxTime),
+  };
+}

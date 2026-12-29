@@ -26,7 +26,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "POST") return reply(405);
     if (req.method === "POST") {
       if (
-        req.headers.origin !== (path === "/chat" ? process.env.POAPS_CHAT_ORIGIN || "https://poaps.net" : "https://poaps.net") ||
+        req.headers.origin !== (process.env.POAPS_CHAT_ORIGIN || "https://poaps.net") ||
         req.headers["content-type"] !== "application/json"
       )
         return reply(403);

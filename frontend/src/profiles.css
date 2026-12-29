@@ -1,0 +1,104 @@
+dialog.ownerPanel {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 24px;
+  width: min(92vw, 480px);
+  max-height: 86dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  border: 1px solid #33536a;
+  border-radius: 20px;
+  background: #0b152a;
+  color: #ecf6ff;
+  font-size: 14px;
+}
+.ownerPanel::backdrop {
+  background: #010516cc;
+}
+.ownerPanel label,
+.publicProfile strong {
+  display: block;
+  margin-top: 12px;
+}
+.ownerPanel input,
+.ownerPanel select {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  padding: 10px;
+  background: #111e33;
+  color: white;
+  border: 1px solid #476579;
+  font: inherit;
+}
+.ownerPanel button:not(.enter),
+.ownerPanel a,
+.publicProfile a,
+.publicProfile button,
+.ownerPanel small {
+  color: #8defde;
+}
+.ownerPanel button:not(.enter) {
+  border: 1px solid #446275;
+  border-radius: 10px;
+  padding: 8px;
+}
+.ownerPanel button:disabled {
+  opacity: 0.55;
+}
+.publicProfile {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.publicProfile img {
+  object-fit: contain;
+}
+
+dialog.ownerPanel button.enter {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 20px;
+  padding: 12px 18px;
+  background: #89efdc;
+  color: #071b24;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+dialog.ownerPanel button.enter:hover {
+  background: #afffee;
+}
+
+dialog.ownerPanel button.enter:disabled {
+  background: #253953;
+  color: #a4b9ce;
+  cursor: not-allowed;
+}
+
+dialog.ownerPanel {
+  scrollbar-width: thin;
+  scrollbar-color: #426479 #0b152a;
+}
+
+dialog.ownerPanel .publicProfile {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #28465c;
+  border-radius: 14px;
+  background: #081123;
+}
+
+
+section.publicProfile {
+  position: static;
+  inset: auto;
+  touch-action: auto;
+  user-select: text;
+  cursor: auto;
+}

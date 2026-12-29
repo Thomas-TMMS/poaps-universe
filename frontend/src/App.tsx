@@ -1,3 +1,6 @@
+import { lazy, Suspense } from "react";
+const Owner = lazy(()=>import("./Profiles").then(m=>({default:m.Owner})));
+const PublicProfile = lazy(()=>import("./Profiles").then(m=>({default:m.PublicProfile})));
 import { Store } from "./Store";
 import Chat from "./Chat";
 import Wallet from "./Wallet";
@@ -12,6 +15,8 @@ import { Directory, Surface, sky, orbits as tracksBase } from "./Galaxy";
 import type { World } from "./registry";
 export default function App() {
   const [address, setAddress] = useState<string>();
+  const [ownerOpen, manage] = useState(false);
+  useEffect(()=>manage(false),[address]);
   const [rows, updateRows] = useState<World[]>([]);
   const [notice, note] = useState("Reading registry…");
   const [more, setMore] = useState(false);
@@ -346,6 +351,7 @@ export default function App() {
   }, [catalog, orbits]);
   return (
     <>
+      {ownerOpen && address && <Suspense fallback={null}><Owner key={address} address={address} close={()=>manage(false)}/></Suspense>}
       <main inert={farm} className={paused ? "paused" : ""}>
         <Sky />
         <header>
@@ -363,7 +369,7 @@ export default function App() {
                     if (i === 0) {
                       close();
                       reset();
-                    } else if (i === 1) visit(0);
+                    } else if (i === 1) { close(); if(address) manage(true); else tell("Connect your wallet to manage your planets."); }
                     else tell(title + " · Coming in a future release");
                   }}
                 >
@@ -598,6 +604,7 @@ export default function App() {
                 <p>
                   <code>{rows[active - 20].owner}</code>
                 </p>
+                <Suspense fallback={null}><PublicProfile key={rows[active-20].offer.id} id={rows[active-20].offer.id}/></Suspense>
                 <p>Grow your own colony and chat here. Progress stays in this browser.</p>
                 <button className="enter" onClick={()=>{
                   setCommunity(rows[active-20]);

@@ -7,7 +7,7 @@ export const api = async (req, res) => {
     try {
       if (
         req.headers["content-type"] !== "application/json" ||
-        req.headers.origin !== "https://poaps.net"
+        req.headers.origin !== (process.env.POAPS_CHAT_ORIGIN || "https://poaps.net")
       )
         throw Error();
       let body = "";
