@@ -21,11 +21,12 @@ const server = http.createServer(async (req, res) => {
         network: "testnet",
         version: "0.5.2",
       });
+    if (path === "/community") return await (await import("./community.mjs")).community(req,res);
     if (!["/chat", "/genesis"].includes(path)) return reply(404);
     if (req.method !== "GET" && req.method !== "POST") return reply(405);
     if (req.method === "POST") {
       if (
-        req.headers.origin !== "https://poaps.net" ||
+        req.headers.origin !== (path === "/chat" ? process.env.POAPS_CHAT_ORIGIN || "https://poaps.net" : "https://poaps.net") ||
         req.headers["content-type"] !== "application/json"
       )
         return reply(403);

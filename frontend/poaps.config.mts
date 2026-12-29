@@ -1,3 +1,5 @@
+const communityPath = new URL("../backend/community.mjs", import.meta.url).href;
+const communityApi: Connect.NextHandleFunction = (req,res,next) => { import(communityPath).then(m=>m.community(req,res,true)).catch(next); };
 import { chat } from "./chat.mts";
 import { defineConfig, type Connect } from "vite";
 import { readPlanet } from "./genesis.mts";
@@ -59,10 +61,12 @@ export default defineConfig({
     {
       name: "genesis-testnet",
       configureServer(s) {
+        s.middlewares.use("/api/community", communityApi);
         s.middlewares.use("/api/chat", chat);
         s.middlewares.use("/api/genesis", api);
       },
       configurePreviewServer(s) {
+        s.middlewares.use("/api/community", communityApi);
         s.middlewares.use("/api/chat", chat);
         s.middlewares.use("/api/genesis", api);
       },

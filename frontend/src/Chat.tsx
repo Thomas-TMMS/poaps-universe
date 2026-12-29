@@ -4,11 +4,13 @@ export default function Chat({
   name,
   guestName,
   planet = false,
+  localName,
   localRoom = "genesis",
 }: {
   name?: string;
   guestName?: string;
   planet?: boolean;
+  localName?: string;
   localRoom?: string;
 }) {
   const [fallback] = useState(() => {
@@ -49,7 +51,7 @@ export default function Chat({
                 aria-pressed={room === r}
                 onClick={() => switchTo(r)}
               >
-                {r}
+                {r === localRoom ? localName ?? r : r}
               </button>
             ))}
             <button aria-label="Collapse chat" onClick={() => toggle(false)}>

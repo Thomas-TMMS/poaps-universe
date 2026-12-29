@@ -1,3 +1,4 @@
+import { Community } from "./Community";
 import ColonyView from "./ColonyView";
 import Chat from "./Chat";
 import Sky from "./Sky";
@@ -441,6 +442,7 @@ export default function Farm({
         <div className="tools">
           <Chat
             planet
+            localName={community?.name}
             localRoom={community ? "planet-"+community.offer.id : undefined}
             guestName={state.nickname}
             name={
@@ -809,7 +811,7 @@ export default function Farm({
             )}
           </dialog>
         )}
-        {community && <small>Local colony · Shared contributions are only available on Genesis.</small>}
+        {community && <Community id={community.offer.id} energy={energy} locked={busy} lock={wait} spend={()=>persist({...state,spent:state.spent+4})} />}
         {!community && !address && (
           <small>
             Guest progress stays separate. Return to Galaxy and connect a wallet

@@ -603,7 +603,7 @@ export default function App() {
                   setCommunity(rows[active-20]);
                   land(true);
                 }}>{address ? "Enter Planet" : "Play as Guest"} →</button>
-                <button className="enter" onClick={async ()=>{
+                <button className="enter" style={{background:"transparent",color:"#87ebdc",border:"1px solid #366568",marginTop:8}} onClick={async ()=>{
                   const url = new URL(location.pathname, location.origin);
                   url.searchParams.set("planet", String(rows[active-20].offer.id));
                   try {
@@ -612,7 +612,7 @@ export default function App() {
                   } catch { window.prompt("Copy invite link",url.href); }
                 }}>Copy invite link</button>
                 <button
-                  className="enter"
+                  className="enter" style={{background:"transparent",color:"#87ebdc",border:"1px solid #366568",marginTop:8}}
                   onClick={() => {
                     close();
                     browse(true);
