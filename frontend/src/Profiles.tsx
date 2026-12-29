@@ -1,3 +1,4 @@
+import { VitalSigns } from "./PlanetPanel";
 import { useEffect, useRef, useState } from "react";
 import { signGenesis } from "./Wallet";
 import {
@@ -77,39 +78,20 @@ function Card({ p }: { p: Profile }) {
     </section>
   );
 }
-export function PublicProfile({ id }: { id: number }) {
-  const { p, failed } = useProfile(id);
-  return p ? (
-    <Card p={p} />
-  ) : failed ? (
-    <small>Profile unavailable</small>
-  ) : null;
-}
 function Edit({ world, address }: { world: World; address: string }) {
   const { p, set, failed } = useProfile(world.offer.id);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
+  const [phase, stage] = useState("");
   const [busy, lock] = useState(false),
     [note, say] = useState(""),
     [quote, review] = useState<Quote>(),
     [hash, link] = useState("");
-  const [stats, statsSet] = useState("");
-  useEffect(() => {
-    fetch("/api/community?id=" + world.offer.id)
-      .then((r) => r.json())
-      .then((d) => {
-        if (Number.isFinite(d.health))
-          statsSet(
-            d.health +
-              "% health · " +
-              d.xp +
-              " XP · " +
-              d.players +
-              " pilots · " +
-              d.contributions +
-              " contributions",
-          );
-      })
-      .catch(() => {});
-  }, [world]);
   const url = location.origin + location.pathname + "?planet=" + world.offer.id;
   if (!p)
     return (
@@ -132,8 +114,11 @@ function Edit({ world, address }: { world: World; address: string }) {
     say("");
     link("");
     let sent = false;
+    let timer = 0;
+    const timeout = new Error("Wallet timeout");
     try {
       if (!quote) {
+        stage("Simulating on Stellar…");
         review(await profilePreview(world, address, p));
         return;
       }
@@ -141,10 +126,28 @@ function Edit({ world, address }: { world: World; address: string }) {
         say("Preview expired. Try again.");
         return;
       }
-      const signed = await signGenesis(address, quote.xdr);
+      stage("Waiting for wallet approval…");
+      const signed = await Promise.race([
+        signGenesis(address, quote.xdr),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(
+            () => reject(timeout),
+            Math.min(90000, quote.expires * 1000 - Date.now()),
+          );
+        }),
+      ]);
+      clearTimeout(timer);
+      if (!live.current) return;
+      if (Date.now() >= quote.expires * 1000) {
+        say("Preview expired. Nothing submitted.");
+        return;
+      }
+      stage("Submitting to Stellar…");
       link(quote.hash);
       sent = true;
-      const status = await submit(quote, signed);
+      const status = await submit(quote, signed, () =>
+        stage("Waiting for confirmation…"),
+      );
       say(
         status === "SUCCESS"
           ? "Profile published on Stellar Testnet."
@@ -152,56 +155,70 @@ function Edit({ world, address }: { world: World; address: string }) {
             ? "Transaction failed."
             : "Check the transaction before retrying.",
       );
-    } catch {
+    } catch (e) {
+      if (e === timeout) {
+        say(
+          "Wallet timed out. Nothing submitted. Dismiss any pending request before trying again.",
+        );
+        return;
+      }
       say(
         sent
           ? "Confirmation unclear. Check transaction before retrying."
           : "Preview or signature unavailable. Check your wallet and Testnet.",
       );
     } finally {
+      clearTimeout(timer);
       if (quote) review(undefined);
       lock(false);
     }
   }
   return (
     <>
-      <p>{stats}</p>
-      <a href={url} target="_blank" rel="noreferrer">
-        Visit planet ↗
-      </a>{" "}
-      <button
-        onClick={() =>
-          navigator.clipboard
-            .writeText(url)
-            .then(() => say("Invite copied"))
-            .catch(() => window.prompt("Copy link", url))
-        }
-      >
-        Copy invite
-      </button>
+      <VitalSigns id={world.offer.id} />
+      <div className="ppTools">
+        <a href={url} target="_blank" rel="noreferrer">
+          Visit planet ↗
+        </a>{" "}
+        <button
+          onClick={() =>
+            navigator.clipboard
+              .writeText(url)
+              .then(() => say("Invite copied"))
+              .catch(() => window.prompt("Copy link", url))
+          }
+        >
+          Copy invite
+        </button>
+      </div>
       <p>
         Public on Stellar Testnet. Previous versions may remain visible. Never
         include private information. Use full HTTPS links.
       </p>
-      {fields.map((k) => (
-        <label key={k}>
-          {titles[k]} · {new TextEncoder().encode(p[k]).length}/{limits[k]}{" "}
-          bytes
-          <input
-            disabled={busy}
-            value={p[k]}
-            maxLength={limits[k]}
-            placeholder={plain(k) ? "Optional" : "https://"}
-            onChange={(e) => {
-              review(undefined);
-              say("");
-              link("");
-              set({ ...p, [k]: e.target.value });
-            }}
-          />
-        </label>
-      ))}
+      {fields.map((k) => {
+        const Control = plain(k) ? "textarea" : "input";
+        return (
+          <label key={k}>
+            {titles[k]} · {new TextEncoder().encode(p[k]).length}/{limits[k]}{" "}
+            bytes
+            <Control
+              rows={k === "description" ? 4 : 3}
+              disabled={busy}
+              value={p[k]}
+              maxLength={limits[k]}
+              placeholder={plain(k) ? "Optional" : "https://"}
+              onChange={(e) => {
+                review(undefined);
+                say("");
+                link("");
+                set({ ...p, [k]: e.target.value });
+              }}
+            />
+          </label>
+        );
+      })}
       {invalid && <p>Check {titles[invalid]} length or domain.</p>}
+      <h3>Live preview</h3>
       <Card p={p} />
       {quote && (
         <p>
@@ -212,7 +229,7 @@ function Edit({ world, address }: { world: World; address: string }) {
         </p>
       )}
       <button className="enter" disabled={busy || !!invalid} onClick={save}>
-        {busy ? "Working…" : quote ? "Sign and publish" : "Preview update"}
+        {busy ? phase : quote ? "Sign and publish" : "Preview update"}
       </button>
       <p role="status">{note}</p>
       {hash && (

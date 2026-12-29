@@ -106,7 +106,7 @@ export async function preview(buyer: string, name: string, o: Offer) {
   };
 }
 export type Quote = Awaited<ReturnType<typeof preview>>;
-export async function submit(q: Quote, signed: string) {
+export async function submit(q: Quote, signed: string, confirming?: () => void) {
   const tx = TransactionBuilder.fromXDR(signed, Networks.TESTNET);
   if (
     !(tx instanceof Transaction) ||
@@ -122,6 +122,7 @@ export async function submit(q: Quote, signed: string) {
     throw Error();
   const sent = await server.sendTransaction(tx);
   if (sent.status === "ERROR") return "FAILED";
+  confirming?.();
   for (let i = 0; i < 15; i++) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     const r = await server.getTransaction(q.hash);

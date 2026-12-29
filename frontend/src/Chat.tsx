@@ -1,15 +1,18 @@
 import { useEffect, useState, useRef } from "react";
+import {RoomTitle,type Identity} from "./Identity";
 type Line = { id: number; name: string; text: string; guest: boolean };
 export default function Chat({
   name,
   guestName,
   planet = false,
+  brand,
   localName,
   localRoom = "genesis",
 }: {
   name?: string;
   guestName?: string;
   planet?: boolean;
+  brand?: Identity;
   localName?: string;
   localRoom?: string;
 }) {
@@ -43,7 +46,7 @@ export default function Chat({
         ◉ Chat {open ? "−" : "+"}
       </button>
       {open && (
-        <section className="radioPanel" aria-label="Community chat">
+        <section className={brand?"radioPanel ciChat":"radioPanel"} aria-label={brand?(room===localRoom?brand.world.name+" community chat":"Galaxy chat"):"Community chat"}>
           <div>
             {["galaxy", localRoom].map((r) => (
               <button
@@ -58,6 +61,7 @@ export default function Chat({
               ×
             </button>
           </div>
+          {brand&&<RoomTitle brand={room===localRoom?brand:undefined}/>}
           <Channel
             key={room}
             guest={!name}

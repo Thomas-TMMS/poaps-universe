@@ -8,12 +8,14 @@ type Stats = {
   retry: number;
 };
 export function Community({
+  onHealth,
   id,
   energy,
   locked,
   lock,
   spend,
 }: {
+  onHealth:(health?:number)=>void;
   id: number;
   energy: number;
   locked: boolean;
@@ -47,6 +49,7 @@ export function Community({
       clearInterval(timer);
     };
   }, [url, locked]);
+  useEffect(()=>onHealth(offline?undefined:stats?.health),[stats,offline,onHealth]);
   async function contribute() {
     if (locked || energy < 4) return;
     lock(true);
@@ -91,8 +94,8 @@ export function Community({
           "Community server unavailable"
         ) : stats ? (
           <>
-            Health {stats.health}% · {stats.xp} XP · {stats.players} pilots ·{" "}
-            {stats.contributions} contributions · Last{" "}
+            {stats.xp} planet XP · {stats.players} {stats.players===1?"pilot":"pilots"} ·{" "}
+            {stats.contributions} {stats.contributions===1?"contribution":"contributions"} · Last{" "}
             {stats.last_activity
               ? new Date(stats.last_activity * 1000).toLocaleString()
               : "—"}

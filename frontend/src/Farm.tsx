@@ -1,3 +1,4 @@
+import {CommunityTitle, useIdentity, type Visit} from "./Identity";
 import { Community } from "./Community";
 import ColonyView from "./ColonyView";
 import Chat from "./Chat";
@@ -243,13 +244,15 @@ export default function Farm({
   status,
   back,
 }: {
-  community?: {name:string; offer:{id:number}};
+  community?: Visit;
   updated: () => void;
   address: string | undefined;
   health?: number;
   status: string;
   back: () => void;
 }) {
+  const brand = useIdentity(community);
+  const [sharedHealth,updateHealth]=useState<number>();
   const key = community ? "poaps.community.testnet."+community.offer.id+"."+(address ?? "guest")+".v1" : address
     ? "poaps.genesis.testnet." + address + ".v3"
     : "poaps.genesis.guest.v3";
@@ -401,7 +404,7 @@ export default function Farm({
       if (
         !busy &&
         e.key === "Escape" &&
-        !document.querySelector(".radioPanel")
+        !document.querySelector(".radioPanel, .ciDialog[open]")
       ) {
         if (menu) show("");
         else back();
@@ -421,16 +424,15 @@ export default function Farm({
     <section className="farm">
       <Sky />
       <div className="farMoon" aria-hidden="true" />
-      <div className="fbar">
+      <div className={brand?"fbar ciBar":"fbar"}>
         <button autoFocus disabled={busy} onClick={back}>
           ← Galaxy
         </button>
         <button className="pilot" disabled={busy} onClick={() => show("pilot")}>
           {state.nickname || "Set callsign"} ✎
         </button>
-        <span>
-          {community ? community.name : <>Genesis · {health === undefined ? "—" : health + "%"} · {status}</>}
-        </span>
+        {brand ? <CommunityTitle brand={brand} health={sharedHealth}/> :
+          <span>Genesis · {health === undefined ? "—" : health + "%"} · {status}</span>}
       </div>
       <div className="station">
         <div className="telemetry">
@@ -442,6 +444,7 @@ export default function Farm({
         <div className="tools">
           <Chat
             planet
+            brand={brand}
             localName={community?.name}
             localRoom={community ? "planet-"+community.offer.id : undefined}
             guestName={state.nickname}
@@ -811,7 +814,7 @@ export default function Farm({
             )}
           </dialog>
         )}
-        {community && <Community id={community.offer.id} energy={energy} locked={busy} lock={wait} spend={()=>persist({...state,spent:state.spent+4})} />}
+        {community && <Community onHealth={updateHealth} id={community.offer.id} energy={energy} locked={busy} lock={wait} spend={()=>persist({...state,spent:state.spent+4})} />}
         {!community && !address && (
           <small>
             Guest progress stays separate. Return to Galaxy and connect a wallet

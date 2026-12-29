@@ -1,0 +1,255 @@
+aside.ppSheet,
+dialog.ownerPanel {
+  --mint: #89f4db;
+  scrollbar-color: #34546e #0b152a;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+aside.ppSheet {
+  width: min(410px, calc(100% - 24px));
+  right: clamp(12px, 3vw, 48px);
+  top: calc(50% + 24px);
+  max-height: calc(100dvh - var(--head) - 48px);
+  background:
+    radial-gradient(ellipse at 0 0, #173750, transparent 290px), #091328fa;
+  border: 1px solid #335268;
+  padding: 0 22px 14px;
+  box-shadow: 0 20px 60px #01061388;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.ppRow,
+.ppIdentity,
+.ppLinks,
+.ppActions,
+.ppHeading button,
+.ppLinks a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ppRow {
+  justify-content: space-between;
+}
+.ppHeading {
+  position: sticky;
+  top: 0;
+  background: #0d1d32;
+  z-index: 1;
+  margin: 0 -22px 12px;
+  padding: 4px 12px 4px 22px;
+  font: 600 11px monospace;
+  letter-spacing: 1px;
+  color: #91efdf;
+  border-bottom: 1px solid #ffffff12;
+}
+.ppHeading button {
+  width: 36px;
+  height: 36px;
+}
+.ppIdentity {
+  gap: 14px;
+}
+.ppBadge {
+  width: 58px;
+  height: 58px;
+  border: 1px solid #79ecdc44;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #071125;
+}
+.ppBadge img,
+.ppBadge canvas {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 50%;
+}
+main aside.ppSheet h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.ppOwner {
+  font: 12px monospace;
+  color: #a6c4df;
+  padding: 5px 0;
+}
+.ppVitals {
+  padding: 14px 0 0;
+  font-size: 13px;
+}
+.ppVitals .ppRow strong {
+  color: var(--mint);
+}
+.ppTrack {
+  background: #20324d;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 7px;
+  margin: 6px 0 14px;
+}
+.ppTrack div {
+  height: 100%;
+  background: linear-gradient(90deg, #4db4fc, #85f6d6);
+  border-radius: 6px;
+}
+.ppNumbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+  color: #abc0d8;
+  font-size: 12px;
+}
+.ppNumbers div + div {
+  border-left: 1px solid #30415b;
+}
+.ppNumbers strong {
+  display: block;
+  color: white;
+  font-size: 18px;
+}
+.ppActions {
+  margin: 18px 0;
+}
+.ppActions button,
+.ppLinks a,
+.ppLinks button {
+  padding: 9px 12px;
+  color: var(--mint);
+  border: 1px solid #375571;
+  border-radius: 10px;
+  font-size: 13px;
+  margin: 0;
+  white-space: nowrap;
+  min-height: 38px;
+}
+.ppActions button {
+  height: 46px;
+}
+.ppActions .enter {
+  color: #08262e;
+  font-size: 15px;
+  flex: 1;
+}
+.ppAbout {
+  border-top: 1px solid #29415d;
+  padding: 16px 0;
+  white-space: pre-line;
+}
+.ppAbout p,
+.ppSheet details {
+  color: #b9c9de;
+  font-size: 13px;
+}
+.ppAbout p {
+  margin: 9px 0 0;
+}
+.ppLinks {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ppLinks:not(:empty) {
+  margin-top: 14px;
+}
+.ppSheet details {
+  border-block: 1px solid #29415d;
+  padding: 12px 0;
+}
+.ppSheet summary {
+  cursor: pointer;
+}
+.ppSheet code {
+  display: block;
+  user-select: all;
+  color: #89efdc;
+}
+.ppMore {
+  margin: 8px auto 0;
+  color: var(--mint);
+  padding: 8px;
+}
+.ppSheet button:hover,
+.ppLinks a:hover {
+  filter: brightness(1.16);
+}
+.ownerPanel textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  line-height: 1.5;
+  border-radius: 8px;
+  background: #111e33;
+  color: white;
+  border: 1px solid #476579;
+  font-family: inherit;
+  font-size: 14px;
+}
+.ownerPanel .ppTools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 14px;
+}
+.ownerPanel .ppTools a {
+  margin: 0;
+}
+.ownerPanel .ppTools + p {
+  color: #abc0d8;
+  font-size: 13px;
+}
+.ownerPanel .publicProfile:empty {
+  display: none;
+}
+@media (max-width: 700px) {
+  aside.ppSheet {
+    top: auto;
+    bottom: 10px;
+    right: 10px;
+    width: calc(100% - 20px);
+    translate: none;
+    max-height: min(67dvh, calc(100dvh - var(--head) - 18px));
+    padding: 0 15px 10px;
+  }
+  .ppHeading {
+    margin: 0 -15px 9px;
+    padding-left: 15px;
+  }
+  .ppActions {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  .ppActions button,
+  .ppActions .enter {
+    font-size: 13px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .ppNumbers {
+    font-size: 11px;
+  }
+  .ppIdentity {
+    gap: 10px;
+  }
+  main aside.ppSheet h2 {
+    font-size: 22px;
+  }
+  .ppVitals {
+    padding-top: 8px;
+  }
+  .ppTrack {
+    margin-bottom: 7px;
+  }
+}
+@media (max-height: 540px) {
+  aside.ppSheet {
+    top: 54px;
+    bottom: auto;
+    translate: none;
+    max-height: calc(100dvh - 60px);
+  }
+}

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 const Owner = lazy(()=>import("./Profiles").then(m=>({default:m.Owner})));
-const PublicProfile = lazy(()=>import("./Profiles").then(m=>({default:m.PublicProfile})));
+const PlanetPanel = lazy(()=>import("./PlanetPanel"));
 import { Store } from "./Store";
 import Chat from "./Chat";
 import Wallet from "./Wallet";
@@ -47,7 +47,7 @@ export default function App() {
     };
   }, [request]);
   const invite = useRef(new URLSearchParams(location.search).get("planet"));
-  const [community, setCommunity] = useState<World>();
+  const [community, setCommunity] = useState<import("./Identity").Visit>();
   const [farm, land] = useState(false);
   useEffect(() => {
     land(false);
@@ -360,7 +360,7 @@ export default function App() {
             POAPS <em>Universe</em>
           </div>
           <nav className={menu ? "open" : ""}>
-            {["Galaxy", "My Planet", "Missions", "Leaderboard"].map(
+            {["Galaxy", "My Planets", "Missions", "Leaderboard"].map(
               (title, i) => (
                 <button
                   key={title}
@@ -496,7 +496,16 @@ export default function App() {
           </button>
         </footer>
         <div className="legend">Drag to explore　·　Scroll to zoom</div>
-        {active >= 0 && (
+        {active>=20 && rows[active-20] && !farm && (
+          <Suspense fallback={<div className="toast">Opening planet…</div>}>
+            <PlanetPanel key={rows[active-20].offer.id} world={rows[active-20]}
+              design={catalog[active].category+" · "+catalog[rows[active-20].offer.design-1].name+" design"}
+              address={address} close={close} tell={tell}
+              play={(profile,allowedLogo)=>{setCommunity({...rows[active-20],profile,allowedLogo});land(true)}}
+              explore={()=>{close();browse(true)}}/>
+          </Suspense>
+        )}
+        {active >= 0 && active < 20 && (
           <aside>
             <button className="close" aria-label="Close" onClick={close}>
               <Icon name="close" />
@@ -589,45 +598,6 @@ export default function App() {
                   <Icon name="arrow" />
                 </button>
               </>
-            ) : active >= 20 ? (
-              <div className="store">
-                <p>
-                  {catalog[active].category} ·{" "}
-                  {catalog[rows[active - 20].offer.design - 1].name} design ·{" "}
-                  {Number(rows[active - 20].offer.price) / 1e7} Testnet XLM
-                </p>
-                <small>
-                  {address === rows[active - 20].owner
-                    ? "YOUR PLANET"
-                    : "REGISTERED OWNER"}
-                </small>
-                <p>
-                  <code>{rows[active - 20].owner}</code>
-                </p>
-                <Suspense fallback={null}><PublicProfile key={rows[active-20].offer.id} id={rows[active-20].offer.id}/></Suspense>
-                <p>Grow your own colony and chat here. Progress stays in this browser.</p>
-                <button className="enter" onClick={()=>{
-                  setCommunity(rows[active-20]);
-                  land(true);
-                }}>{address ? "Enter Planet" : "Play as Guest"} →</button>
-                <button className="enter" style={{background:"transparent",color:"#87ebdc",border:"1px solid #366568",marginTop:8}} onClick={async ()=>{
-                  const url = new URL(location.pathname, location.origin);
-                  url.searchParams.set("planet", String(rows[active-20].offer.id));
-                  try {
-                    await navigator.clipboard.writeText(url.href);
-                    tell("Invite link copied");
-                  } catch { window.prompt("Copy invite link",url.href); }
-                }}>Copy invite link</button>
-                <button
-                  className="enter" style={{background:"transparent",color:"#87ebdc",border:"1px solid #366568",marginTop:8}}
-                  onClick={() => {
-                    close();
-                    browse(true);
-                  }}
-                >
-                  Explore planets →
-                </button>
-              </div>
             ) : (
               <>
                 <div className="line">

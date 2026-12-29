@@ -1,0 +1,237 @@
+.farm .ciBar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 340px) 1fr;
+  gap: 8px;
+  padding: 8px 0;
+}
+.ciBar > button:first-child {
+  justify-self: start;
+}
+.ciBar .pilot {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ciBar button.ciTitle,
+.ciRoomHead {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  text-align: left;
+}
+.ciBar button.ciTitle {
+  grid-column: 2;
+  grid-row: 1;
+  border: 1px solid #65efd861;
+  padding: 8px 13px;
+  background: linear-gradient(112deg, #12344a, #0a152cf5);
+  box-shadow: 0 6px 25px #04101966;
+}
+.ciBar button.ciTitle:hover {
+  border-color: #85f4dc;
+}
+.ciBadge {
+  width: 42px;
+  height: 42px;
+  background: #061428;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid #68dbd34d;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.ciBadge img,
+.ciBadge canvas {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+.ciText {
+  flex: 1;
+  min-width: 0;
+}
+.ciBar .ciTitle strong,
+.ciRoomHead strong {
+  display: block;
+  color: white;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.3px;
+}
+.ciHealth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  margin-top: 3px;
+}
+.ciHealth > div {
+  height: 6px;
+  border-radius: 5px;
+  background: #2c4360;
+  flex: 1;
+  overflow: hidden;
+}
+.ciHealth i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #50bfe8, #85f6d6);
+  transition: width 0.4s;
+}
+dialog.ciDialog {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  width: min(410px, 92vw);
+  max-height: 85dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 22px;
+  border: 1px solid #3c6179;
+  border-radius: 20px;
+  background: #0b182e;
+  color: #eef6ff;
+  font: 14px/1.5 system-ui;
+  touch-action: auto;
+  user-select: text;
+  cursor: auto;
+}
+.ciDialog::backdrop {
+  background: #010719bf;
+}
+.ciDialog .ciClose {
+  float: right;
+}
+.ciDialog .ciBadge {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 12px;
+}
+.ciDialog small,
+.ciRoomHead small {
+  color: #8cebd9;
+  letter-spacing: 1.4px;
+  font: 600 10px monospace;
+}
+.ciDialog h2 {
+  margin: 4px 0 16px;
+}
+.ciDialog p,
+.ciWelcome {
+  color: #bbcee3;
+  white-space: pre-line;
+}
+.ciLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ciLinks a {
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid #395775;
+  border-radius: 10px;
+  color: #90f5dd;
+}
+.radioPanel.ciChat {
+  top: auto;
+  right: auto;
+  height: min(510px, 90dvh);
+  gap: 10px;
+  overflow: auto;
+  touch-action: auto;
+  cursor: auto;
+  user-select: text;
+}
+.ciChat > div:first-child button:nth-child(2) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  text-transform: none;
+}
+.ciRoom {
+  background: linear-gradient(110deg, #13354c, #10203a);
+  padding: 12px;
+  border: 1px solid #63cbe136;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.ciRoomHead strong {
+  margin-top: 3px;
+}
+.ciWelcome {
+  font: 13px/1.45 system-ui;
+  margin-top: 8px;
+  max-height: 5.8em;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.ciChat [role="log"] {
+  min-height: 64px;
+}
+.ciChat > small {
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+@media (max-width: 680px) {
+  .farm .ciBar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .ciBar .pilot {
+    max-width: 22vw;
+    padding: 7px 4px;
+    display: block;
+    text-overflow: ellipsis;
+  }
+  .ciBar button.ciTitle {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .ciTitle .ciBadge {
+    width: 30px;
+    height: 30px;
+  }
+  .ciBar .ciTitle strong {
+    font-size: 13px;
+  }
+  .ciTitle > div:last-child {
+    display: none;
+  }
+  .ciHealth {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .radioPanel.ciChat {
+    padding: 10px;
+  }
+}
+@media (max-height: 500px) {
+  .ciChat .ciWelcome {
+    display: none;
+  }
+  .radioPanel.ciChat {
+    height: 96dvh;
+    bottom: 2dvh;
+    padding: 8px;
+    gap: 5px;
+  }
+  .ciRoom {
+    padding: 5px;
+  }
+  .ciBar button.ciTitle {
+    padding: 3px 8px;
+  }
+}
