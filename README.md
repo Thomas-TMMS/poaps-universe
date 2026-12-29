@@ -2,7 +2,7 @@
 
 **Where communities come alive.** | v0.7.7 | Stellar Hacks: Full Orbit
 
-[Watch the demo (3:34)](https://poaps.net/demo/) · [Play on Genesis](https://poaps.net/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
+[Play the live demo](https://poaps.net/) · [Watch on YouTube (3:34)](https://youtu.be/5vuXP_96ZdI) · [How to play](https://poaps.net/demo/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
 
 **What brings a community back after a campaign ends?** On Genesis, the first playable planet in POAPS Universe, everyone shares one health meter. Grow Solar Berries in your own colony, harvest them after 15 seconds and decide when to spend your energy to help the whole planet. Other players can see your contribution even if they have never visited your colony.
 
@@ -27,6 +27,7 @@ I’m Thomas TMMS, the solo developer of POAPS Universe. I conceived this game a
 | v0.5.2–v0.5.3 | Buildings, colony expansion, chat, hosted backend and mobile wallet support | [4b74c90](https://github.com/Thomas-TMMS/poaps-universe/commit/4b74c90) · [d68ba00](https://github.com/Thomas-TMMS/poaps-universe/commit/d68ba00) |
 | v0.6.0 | Guest access to gameplay and Genesis chat | [e662895](https://github.com/Thomas-TMMS/poaps-universe/commit/e662895) |
 | v0.7.0–v0.7.6 | Searchable galaxy, pricing, Planet Registry, wallet purchases and ownership display | [271c0d8](https://github.com/Thomas-TMMS/poaps-universe/commit/271c0d8) · [2aa4e4d](https://github.com/Thomas-TMMS/poaps-universe/commit/2aa4e4d) |
+| v0.7.7 | Demo video integration, gameplay and purchase guides, navigation improvements and favicon | [6a86538](https://github.com/Thomas-TMMS/poaps-universe/commit/6a86538) |
 
 ## Verify the demo without signing
 
@@ -116,7 +117,21 @@ The Genesis contract checks authorization and enforces a contribution cooldown. 
 
 The [Rust contract](blockchain/contracts/pop-planet/) defines the planet rules. The [colony module](frontend/src/game/colony.ts) defines crop prices, growth times and building upgrades. For example, West and East hydroponics expand the farm.
 
-## Run locally
+## How to run
+
+### Option 1 – Live demo (recommended)
+
+Open [POAPS Universe](https://poaps.net/) in your browser. No installation or wallet is required to start playing.
+
+Select **Genesis → Play as Guest** or find Genesis under **Explore → Live**.
+
+To test blockchain contributions and planet purchases, connect Varial with a funded Stellar Testnet account. Use Testnet XLM only.
+
+- [Play the live demo](https://poaps.net/)
+- [Watch the YouTube demo (3:34)](https://youtu.be/5vuXP_96ZdI)
+- [Gameplay and planet purchase guides](https://poaps.net/demo/)
+
+### Option 2 – Run locally
 
 Use Node.js 24 and npm. From the repository root in PowerShell, run
 
