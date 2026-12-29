@@ -20,6 +20,7 @@ async function post(hash: string, signed?: string) {
 }
 import { useEffect, useState } from "react";
 import "./farm.css";
+import "./harvest.css";
 import {
   crop,
   crops,
@@ -31,12 +32,14 @@ import {
 } from "./game/colony";
 const series = (n: number) => Array.from({ length: n }, (_, i) => i);
 function Island({
+  brand,
   health,
   size,
   panel,
 }: {
   health: number;
   size: number;
+  brand?: ReturnType<typeof useIdentity>;
   panel: boolean;
 }) {
   return (
@@ -184,6 +187,14 @@ function Island({
         <g transform="translate(450 170) scale(.93)">
           <ellipse cy="12" rx="103" ry="36" fill="#17304c55" />
           <path d="M56 -43V-126" stroke="#c9dbff" strokeWidth="5" />
+          {brand && <g transform="translate(58 -121)">
+            <path d="M0 0 Q20 -7 45 0 T94 0 L85 26 L94 52 Q70 59 45 52 T0 52Z"
+              fill="#102741" stroke="#83f5de" strokeWidth="2"/>
+            <path d="M5 0V50" stroke="#42b7b3" strokeWidth="3"/>
+            {brand.src ? <foreignObject x="20" y="4" width="44" height="44">
+              <img alt="" src={brand.src} width="44" height="44" style={{objectFit:"contain"}} referrerPolicy="no-referrer" onError={brand.onError}/>
+            </foreignObject> : <text x="42" y="36" textAnchor="middle" fill="#91f5db" fontSize="28" fontWeight="bold">{Array.from(brand.world.name)[0] || "✦"}</text>}
+          </g>}
           <circle cx="56" cy="-126" r="7" fill="#ff9570" />
           <path d="M-85 -42V6Q0 68 85 6V-42" fill="url(#roof)" />
           <ellipse cy="-40" rx="86" ry="30" fill="#284664" />
@@ -437,8 +448,10 @@ export default function Farm({
       <div className="station">
         <div className="telemetry">
           <strong>LV {rank.level}</strong>
-          <span>{state.xp} XP</span>
-          <b>{state.credits} CR</b>
+          <span className="pilotXp" title={rank.remaining+" XP to next level"}>{state.xp} XP
+            <progress max={100} value={rank.percent} aria-label="Level progress"/>
+          </span>
+          <b>◈ {state.credits} CR</b>
           <span>⚡ {energy}</span>
         </div>
         <div className="tools">
@@ -465,6 +478,7 @@ export default function Farm({
       </div>
       <ColonyView>
         <Island
+          brand={brand}
           panel={!state.jobs.relay}
           health={health ?? 50}
           size={
@@ -641,6 +655,8 @@ export default function Farm({
             .map((c) => (
               <button
                 key={c.id}
+                title={c.name+" · "+duration(c.seconds * speed)+" · "+(rescue && c.id==="solar"?0:c.cost)+" CR"}
+                aria-label={c.name}
                 aria-pressed={state.selected === c.id}
                 disabled={busy}
                 onClick={() => set({ ...state, selected: c.id })}
@@ -673,12 +689,6 @@ export default function Farm({
             ? "Free rescue seed"
             : selected.cost + " CR / seed"}{" "}
           · Auto-sell +{selected.sale} CR
-        </small>
-        <div className="farmProgress">
-          <div style={{ width: rank.percent + "%" }} />
-        </div>
-        <small>
-          Lv {rank.level} · {state.xp} XP · {rank.remaining} to next level
         </small>
         <small>
           {error

@@ -1,0 +1,163 @@
+.farm.farm .finfo,
+.farm .seedMenu,
+.farm .radioPanel,
+.farm [role="log"],
+.farm.farm {
+  scrollbar-color: #42667d #0a162b;
+  scrollbar-width: thin;
+}
+.farm .telemetry .pilotXp {
+  display: grid;
+  gap: 3px;
+}
+.pilotXp progress {
+  width: 100%;
+  min-width: 46px;
+  height: 5px;
+  background: #283751;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+}
+.pilotXp progress::-webkit-progress-bar {
+  background: #283751;
+}
+.pilotXp progress::-webkit-progress-value {
+  background: #85f3d9;
+}
+.pilotXp progress::-moz-progress-bar {
+  background: #85f3d9;
+}
+.farm .finfo .quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)) 84px;
+  max-height: none;
+  overflow: visible;
+  gap: 6px;
+  padding: 0;
+}
+.farm .quick button {
+  min-width: 0;
+  padding: 4px 2px;
+  gap: 1px;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.farm .quick button svg {
+  width: 22px;
+}
+.farm .quick button small {
+  margin: 0;
+  font-size: 10px;
+}
+.farm .quick button.seedPick {
+  color: #96f4de;
+  grid-column: -2;
+  grid-row: 1;
+  align-self: stretch;
+}
+.farm .planetTotals {
+  width: 100%;
+  display: flex;
+  margin-top: 8px;
+  padding: 7px 0;
+  border-top: 1px solid #335069;
+  color: #bdd2e5;
+  font-size: 11px;
+  text-align: center;
+}
+.planetTotals div {
+  flex: 1;
+}
+.planetTotals div + div {
+  border-left: 1px solid #344962;
+}
+.planetTotals b {
+  display: block;
+  color: white;
+  font-size: 16px;
+}
+.farm .finfo .planetTotals + button {
+  margin-top: 2px;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .planetTotals b {
+    animation: planetPulse 0.7s ease-out;
+  }
+  @keyframes planetPulse {
+    from {
+      color: #7fffd4;
+      transform: translateY(3px);
+    }
+  }
+}
+@media (max-width: 620px), (max-height: 500px) {
+  .farm .finfo .quick {
+    grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+    gap: 4px;
+  }
+  .farm .quick button span {
+    display: none;
+  }
+  .farm .quick button svg {
+    width: 28px;
+  }
+  .farm .quick button {
+    min-height: 42px;
+  }
+  .farm .quick button.seedPick {
+    grid-column: span 2;
+    grid-row: auto;
+  }
+}
+@media (max-height: 500px) {
+  .farm .planetTotals {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .planetTotals div + div {
+    border: none;
+  }
+  .planetTotals b {
+    display: inline;
+    margin-right: 6px;
+    font-size: 12px;
+  }
+}
+@media (orientation: portrait) and (min-height: 820px) {
+  .farm .radioPanel {
+    bottom: 310px;
+    height: min(510px, calc(100dvh - 330px));
+  }
+}
+@media (min-height: 501px) {
+  .farm.farm .finfo {
+    max-height: max(260px, calc(100dvh - 380px));
+  }
+}
+@media (max-width: 370px) and (min-height: 501px) {
+  .farm .finfo .quick {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .farm .quick button.seedPick {
+    grid-column: span 1;
+    font-size: 10px;
+  }
+}
+.farm.farm .finfo {
+  position: relative;
+  z-index: 6;
+  pointer-events: auto;
+}
+@media (max-height: 500px) {
+  .farm.farm .finfo {
+    position: fixed;
+    right: 4px;
+    bottom: 0;
+  }
+}

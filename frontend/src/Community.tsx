@@ -25,6 +25,19 @@ export function Community({
   const url = "/api/community?id=" + id;
   const [stats, set] = useState<Stats>();
   const [note, say] = useState("");
+  const [until, cooldown] = useState(0);
+  const [seconds, tick] = useState(0);
+  useEffect(() => {
+    if (!until) return;
+    const update = () => {
+      const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      tick(left);
+      if (!left) cooldown(0);
+    };
+    update();
+    const timer = setInterval(update, 500);
+    return () => clearInterval(timer);
+  }, [until]);
   const [offline, fail] = useState(false);
   useEffect(() => {
     if (locked) return;
@@ -51,7 +64,7 @@ export function Community({
   }, [url, locked]);
   useEffect(()=>onHealth(offline?undefined:stats?.health),[stats,offline,onHealth]);
   async function contribute() {
-    if (locked || energy < 4) return;
+    if (locked || seconds || energy < 4) return;
     lock(true);
     say("Checking registration…");
     try {
@@ -66,15 +79,13 @@ export function Community({
       });
       const data = await r.json();
       if (!r.ok) {
-        say(
-          data.retry
-            ? "Cooldown · wait " + data.retry + "s before retrying"
-            : "Contribution rejected · check Testnet and backend",
-        );
+        if (data.retry > 0) { cooldown(Date.now() + data.retry * 1000); say(""); return; }
+        say("Contribution rejected · check Testnet and backend");
         return;
       }
       if (typeof data.contributions !== "number") throw Error();
       set(data);
+      cooldown(Date.now() + 30000); // community.mjs limits a pilot to one contribution per 30s
       try {
         spend();
         say("Contributed · +10 planet XP · 4 energy used");
@@ -89,27 +100,18 @@ export function Community({
   }
   return (
     <>
-      <small>
-        {offline ? (
-          "Community server unavailable"
-        ) : stats ? (
-          <>
-            {stats.xp} planet XP · {stats.players} {stats.players===1?"pilot":"pilots"} ·{" "}
-            {stats.contributions} {stats.contributions===1?"contribution":"contributions"} · Last{" "}
-            {stats.last_activity
-              ? new Date(stats.last_activity * 1000).toLocaleString()
-              : "—"}
-          </>
-        ) : (
-          "Reading planet…"
-        )}
-      </small>
+      {offline ? <small>Community server unavailable</small> : stats ?
+        <div className="planetTotals" key={stats.contributions} title={stats.last_activity ? "Last contribution · "+new Date(stats.last_activity*1000).toLocaleString() : "No contributions yet"}>
+          <div><b>{stats.xp}</b>Planet XP</div>
+          <div><b>{stats.players}</b>{stats.players===1?"Pilot":"Pilots"}</div>
+          <div><b>{stats.contributions}</b>{stats.contributions===1?"Contribution":"Contributions"}</div>
+        </div> : <small>Reading planet…</small>}
       <button
         className="previewButton"
-        disabled={locked || energy < 4 || offline || !stats}
+        disabled={locked || seconds > 0 || energy < 4 || offline || !stats}
         onClick={contribute}
       >
-        {locked ? "Sending…" : "Contribute · 4 energy"}
+        {locked ? "Sending…" : seconds ? "Cooldown · "+seconds+"s" : energy < 4 ? "Contribute · Need "+(4-energy)+" more energy" : "Contribute · 4 energy"}
       </button>
       <small role="status">
         {note ||
