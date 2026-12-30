@@ -1,0 +1,27 @@
+digraph architecture {
+graph [bgcolor="#081326",pad=.42,nodesep=.4,ranksep=.65,label="POAPS UNIVERSE    /    v0.8.0     •     Data flows",labelloc=t,fontname="DejaVu Sans Bold",fontsize=20,fontcolor="#f2f7ff",dpi=154]
+node [shape=box,style="filled,rounded",fillcolor="#132841",color="#366485",fontcolor="#eef8ff",fontname="DejaVu Sans",fontsize=14,margin=".23,.17"]
+edge [color="#74d9cd",fontcolor="#b7cde3",fontname="DejaVu Sans",fontsize=11,arrowsize=.75]
+ui [label="Browser    /    React + Vite",fillcolor="#164543",color="#7fe9cd"]
+store [label="Local storage\nColony, XP and energy"]
+wallet [label="WalletConnect + Varial\nTestnet signatures"]
+api [label="Node.js    /    API",color="#7fe9cd"]
+db [label="SQLite\nCommunity stats + pilots"]
+ram [label="Process memory\nChat + Genesis proposals"]
+rpc [label="Stellar Testnet RPC",fillcolor="#302951",color="#ae9df6"]
+gen [label="Genesis\nSigned contributions"]
+reg [label="Planet Registry\nNames, purchases and owners"]
+prof [label="Planet Profile\nWelcome, description and URLs"]
+ui -> store [label="  saves"]
+ui -> wallet [label="  requests"]
+ui -> api [label="  /api"]
+ui -> rpc [label="  purchases + profiles"]
+api -> db
+api -> ram
+api -> rpc [label="  Genesis + registration checks"]
+rpc -> gen
+rpc -> reg
+rpc -> prof
+{rank=same;reg;prof;gen}
+prof -> reg [label=" checks owner "]
+}

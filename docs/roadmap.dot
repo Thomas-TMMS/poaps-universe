@@ -1,0 +1,11 @@
+digraph roadmap {
+graph [bgcolor="#081326",pad=.4,ranksep=.38,label="POAPS UNIVERSE    /    Community roadmap",labelloc=t,fontname="DejaVu Sans Bold",fontsize=20,fontcolor="#eff6ff",dpi=154]
+node [shape=box,style="rounded,filled",fillcolor="#132841",color="#477898",fontcolor="#eff6ff",fontname="DejaVu Sans",fontsize=15,margin=".25,.21",width=8]
+edge [color="#79cfca",arrowsize=.8]
+a [label="01    /    Genesis and ownership     ·     v0.7.7 and earlier\nFarm, build, sign Genesis contributions and register planets."]
+b [label="02    /    Community Planets     ·     v0.8.0\nInvite players, share planet health and publish owner profiles.",color="#84f7d8",fillcolor="#134240",penwidth=2]
+c [label="03    /    Proposed next steps\nPlanet rankings, activity indicators and community missions.",style="rounded,dashed,filled"]
+d [label="04    /    Longer-term experiments\nVerified activity, cross-device saves, rewards and new galaxies.",style="rounded,dashed,filled"]
+a -> b
+b -> c -> d [style=dashed]
+}

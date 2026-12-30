@@ -13,7 +13,7 @@ export const chat = async (req, res) => {
     const room = new URL(req.url || "/", "http://localhost").searchParams.get(
       "room",
     );
-    if (room !== "galaxy" &&
+    if (room !== "galaxy" && room !== "genesis" &&
         (!room || !/^planet-[1-9][0-9]{0,9}$/.test(room))) return end(400);
     if (!rooms[room]) {
       if (req.method === "GET") return end(200, []);

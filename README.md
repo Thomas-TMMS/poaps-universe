@@ -1,16 +1,30 @@
 # POAPS Universe
 
-**Where communities come alive.** | v0.7.7 | Stellar Hacks: Full Orbit
+**Where communities come alive.** | v0.8.0 · Community Planets | Stellar Hacks: Full Orbit
 
-[Play the live demo](https://poaps.net/) · [Watch on YouTube (3:34)](https://youtu.be/5vuXP_96ZdI) · [How to play](https://poaps.net/demo/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
+[Release notes](docs/release-v0.8.0.md) · [Play the live demo](https://poaps.net/) · [Watch on YouTube (3:34)](https://youtu.be/5vuXP_96ZdI) · [How to play](https://poaps.net/demo/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
 
 **What brings a community back after a campaign ends?** On Genesis, the first playable planet in POAPS Universe, everyone shares one health meter. Grow Solar Berries in your own colony, harvest them after 15 seconds and decide when to spend your energy to help the whole planet. Other players can see your contribution even if they have never visited your colony.
 
-**Genesis is the only playable planet today.** Open **Explore → Live → Genesis → Play as Guest** to farm, build and chat for free. No wallet or purchase is required.
+**Play as a guest.** Choose Genesis or a registered planet. Try [Full Orbit #2](https://poaps.net/?planet=2), plant and harvest four Solar Berries, then contribute four energy. On a community planet this adds 10 shared XP and up to five health points without a wallet. Use **Copy invite** to bring friends into the same community. Each visitor grows their own colony.
 
-**For contributions and purchases**, use Varial with a funded Stellar Testnet account. Use Testnet XLM only. [Connect Varial](https://poaps.net/demo/#wallet) · [How to buy a planet](https://poaps.net/demo/#buy)
+**For Genesis contributions, profile updates and purchases**, use Varial with a funded Stellar Testnet account. Use Testnet XLM only. [Connect Varial](https://poaps.net/demo/#wallet) · [How to buy a planet](https://poaps.net/demo/#buy)
 
-**What does ownership mean?** Today, a purchase registers a public planet name and owner on Stellar Testnet. Gameplay on purchased planets is planned. The goal is for you and your community to play together on your own planet, each growing a personal colony and contributing to the same planet’s health.
+**Planet owners** can connect the registered wallet and open **My Planets** to publish a welcome message, description, logo URL and social links. Preview the update and check the Testnet contract, planet ID and fee before signing. Profiles are public and previous versions may remain visible. External logos can require permission to load. The profile appears in the galaxy, colony and community chat. The colony flag carries the community logo.
+
+## Stellar Smart Contracts
+
+POAPS Universe uses three Soroban smart contracts written in Rust and deployed on Stellar Testnet.
+
+| Contract | Source code | Tests | Purpose |
+|---|---|---|---|
+| Genesis | [Rust](blockchain/contracts/pop-planet/src/lib.rs) | [Tests](blockchain/contracts/pop-planet/src/test.rs) | On-chain contributions, planet health, XP and cooldowns |
+| Planet Registry | [Rust](blockchain/contracts/planet-registry/src/lib.rs) | [Tests](blockchain/contracts/planet-registry/src/test.rs) | Planet registration, ownership and Testnet XLM payments |
+| Planet Profile | [Rust](blockchain/contracts/planet-profile/src/lib.rs) | [Tests](blockchain/contracts/planet-profile/src/test.rs) | Owner-authorized community profiles and branding |
+
+[All contracts](blockchain/contracts/) · [Deployment addresses and transaction evidence](#stellar-testnet-evidence) · [Architecture](docs/architecture.png)
+
+The complete contract workspace contains 18 automated Rust tests. Run `cargo test --locked` from the blockchain directory.
 
 ## What I built during Stellar Hacks: Full Orbit
 
@@ -27,6 +41,7 @@ I’m Thomas TMMS, the solo developer of POAPS Universe. I conceived this game a
 | v0.5.2–v0.5.3 | Buildings, colony expansion, chat, hosted backend and mobile wallet support | [4b74c90](https://github.com/Thomas-TMMS/poaps-universe/commit/4b74c90) · [d68ba00](https://github.com/Thomas-TMMS/poaps-universe/commit/d68ba00) |
 | v0.6.0 | Guest access to gameplay and Genesis chat | [e662895](https://github.com/Thomas-TMMS/poaps-universe/commit/e662895) |
 | v0.7.0–v0.7.6 | Searchable galaxy, pricing, Planet Registry, wallet purchases and ownership display | [271c0d8](https://github.com/Thomas-TMMS/poaps-universe/commit/271c0d8) · [2aa4e4d](https://github.com/Thomas-TMMS/poaps-universe/commit/2aa4e4d) |
+| v0.8.0 | Community colonies, invitations, shared stats, owner profiles and flags | [Gameplay](frontend/src/Farm.tsx) · [Profiles](frontend/src/Profiles.tsx) |
 | v0.7.7 | Demo video integration, gameplay and purchase guides, navigation improvements and favicon | [6a86538](https://github.com/Thomas-TMMS/poaps-universe/commit/6a86538) |
 
 ## Verify the demo without signing
@@ -41,9 +56,11 @@ I’m Thomas TMMS, the solo developer of POAPS Universe. I conceived this game a
 | --- | --- |
 | [Genesis source](blockchain/contracts/pop-planet/src/lib.rs) | [`CDYZKBMPV7JEL65JBEOZBHYSC34HF47YTW63RRCZQ7GH54FL6I5QHCDO`](https://stellar.expert/explorer/testnet/contract/CDYZKBMPV7JEL65JBEOZBHYSC34HF47YTW63RRCZQ7GH54FL6I5QHCDO) |
 | [Planet Registry source](blockchain/contracts/planet-registry/src/lib.rs) | [`CA566CJYVJPNSUS4HDL5XMZH5J2WF2LWMK5SGJAH33BNMFCIRK3BAH75`](https://stellar.expert/explorer/testnet/contract/CA566CJYVJPNSUS4HDL5XMZH5J2WF2LWMK5SGJAH33BNMFCIRK3BAH75) |
+| [Planet Profile source](blockchain/contracts/planet-profile/src/lib.rs) | [`CC6ATMK6GE4XT7WB4LOHYNSPTOUOMFIRSVQHOJECGP2XXE2QX3WL4WKX`](https://stellar.expert/explorer/testnet/contract/CC6ATMK6GE4XT7WB4LOHYNSPTOUOMFIRSVQHOJECGP2XXE2QX3WL4WKX) |
 
 | Testnet transaction | What to check |
 | --- | --- |
+| [Full Orbit profile](https://stellar.expert/explorer/testnet/tx/7c0354ee47a8cc43042cb69a6097bd15c78a22a0b372fa370ffaab05411a1428) | Owner-signed set_profile for planet #2 |
 | [Genesis contribution](https://stellar.expert/explorer/testnet/tx/0b96394c4e7463db645cfb7e55a268f48750ba7602abb6166b807dd171a4f089) | A signed call to the Genesis contract |
 | [Registry deployment](https://stellar.expert/explorer/testnet/tx/6d29775b83769cc58b5c739145cf5f2e89dffe35b49f5aed6a6481cf1392be87) | Creation of the registry instance |
 | [POAPS Planet #3](https://stellar.expert/explorer/testnet/tx/52575ec4847dfd1d01eb04af817eeed209e1c542155cb51652ddac2176d2e819) | Standard, Ember design, 10 Testnet XLM via Stellar CLI |
@@ -87,13 +104,15 @@ The planet API caches reads for five seconds. Other players can contribute while
 
 The galaxy includes Genesis, 19 reusable designs and registered planets. Buying a design creates a permanent entry in this registry instance. Its next offer has a new ID. For example, the Ember purchase kept ID 3 and the next Ember offer became 22. Resale and renaming are unavailable. Registrations load five at a time. Use **Load more registrations** to extend the list. Search and ownership filters cover the loaded entries.
 
-## How the two contracts work
+## How the three contracts work
 
-![Genesis contributions use the Node.js backend. Planet purchases go directly through Stellar RPC.](docs/architecture.png)
+![The browser saves colonies locally. Node.js handles community statistics, chat and Genesis. Purchases and profiles use Stellar RPC directly.](docs/architecture.png)
 
 **Planet Registry.** [Store.tsx](frontend/src/Store.tsx) handles checkout. [registry.ts](frontend/src/registry.ts) reads offers directly through Stellar RPC, checks the configured treasury and native asset, simulates the purchase and verifies the returned transaction before submission. The registry checks buyer authorization, current offer ID, expected price and name availability. It records ownership and transfers the price to the treasury in one transaction. If payment fails, the name and offer remain available.
 
 **Genesis.** Each accepted contribution adds 10 XP to the planet and 10 XP to the contributor’s on-chain record. It restores up to five health points, capped at 100. Health falls by one point per minute of inactivity to a minimum of 20. The contract calculates decay from ledger timestamps and enforces a 30-second cooldown per address.
+
+**Planet Profile.** The contract checks the signature and looks up the current owner in the registry before storing a profile by planet ID. The registry holds the name. The profile stores a logo URL, while the image stays on the external host.
 
 ### Where data lives
 
@@ -102,7 +121,9 @@ The galaxy includes Genesis, 19 reusable designs and registered planets. Buying 
 | Registered names, owners, offer IDs, prices and purchase timestamps | Planet Registry on Stellar Testnet | Public records shared across devices |
 | Genesis health, planet XP, players, contributions and last activity | Soroban contract | Shared across players and devices |
 | Colony, crops, buildings, credits, personal XP, energy and callsign | Browser localStorage, separate guest and wallet saves | Reopening the same site in the same browser restores progress. A different browser or phone has a separate save. |
-| Galaxy and Genesis chat | Node.js process memory | Separate rooms, unverified names and temporary messages |
+| Community profiles | Planet Profile on Stellar Testnet | Shared by sites using the same contracts |
+| Community health, XP and contributions | Node.js SQLite database | Per planet and deployment. The 30-second cooldown uses a browser-generated pilot ID. Counts are approximate and unsuitable for prizes. |
+| Galaxy, Genesis and community chat | Node.js process memory | Separate rooms, unverified names and temporary messages |
 | Pending contribution proposals | Node.js process memory | Short-lived and lost on restart |
 
 The Genesis contract checks authorization and enforces a contribution cooldown. A wallet signature proves authorization for the transaction. It does **not** prove that the player harvested crops. The four-energy rule is enforced by the client, and local saves can be edited. This prototype does not use them to award real assets.
@@ -140,10 +161,11 @@ Set-Location .\frontend
 npm ci
 ```
 
-For guest play, skip the environment file. For wallet access, create or edit `frontend/.env.local` with your own WalletConnect project ID.
+Install backend dependencies too with `npm ci --prefix ../backend` for community contributions. Create `frontend/.env.local` before starting Vite or building. Set the profile ID for public profile reads and supply your own project ID for WalletConnect.
 
 ```dotenv
 VITE_WALLETCONNECT_PROJECT_ID=your_project_id
+VITE_PROFILE_CONTRACT_ID=CC6ATMK6GE4XT7WB4LOHYNSPTOUOMFIRSVQHOJECGP2XXE2QX3WL4WKX
 ```
 
 Keep wallet secrets out of frontend configuration. Start the development server from the frontend directory.
@@ -152,7 +174,7 @@ Keep wallet secrets out of frontend configuration. Start the development server 
 npm run dev -- --config poaps.config.mts
 ```
 
-Open the URL printed by Vite. The custom config serves the local Genesis and chat endpoints. The deployed Testnet contract is shared with the hosted demo, so a signed local contribution affects the same planet.
+Open the URL printed by Vite. The custom config serves the local Genesis, community and chat endpoints. The deployed Testnet contract is shared with the hosted demo, so a signed local contribution affects the same planet.
 
 For wallet testing, prefer the hosted HTTPS demo. Varial may flag localhost as untrusted. Never bypass a wallet warning. Local purchases and the hosted demo use the same Testnet registry.
 
@@ -165,33 +187,48 @@ Set-Location .\blockchain
 cargo test --locked
 ```
 
-The v0.7.6 test run passed all 17 contract tests. [Genesis tests](blockchain/contracts/pop-planet/src/test.rs) cover health, decay, authorization and cooldowns. [Registry tests](blockchain/contracts/planet-registry/src/test.rs) cover ownership, pricing, name validation, stale offers, authorization and rollback after payment failure.
+The v0.8.0 workspace has 18 contract tests, including a [profile ownership and authorization test](blockchain/contracts/planet-profile/src/test.rs). [Genesis tests](blockchain/contracts/pop-planet/src/test.rs) cover health, decay, authorization and cooldowns. [Registry tests](blockchain/contracts/planet-registry/src/test.rs) cover ownership, pricing, name validation, stale offers, authorization and rollback after payment failure.
 
-To build both contracts from the blockchain directory with Stellar CLI and the Rust WASM target installed, run
+To build all three contracts from the blockchain directory with Stellar CLI and the Rust WASM target installed, run
 
 ```powershell
 stellar contract build --package pop-planet
 stellar contract build --package planet-registry
+stellar contract build --package planet-profile
 ```
 
+Run `node --test backend/community.test.mjs tests/chat.test.mjs` from the repository root with Node 24.
+
 ### Hosted deployment
+
+The [demo guide](docs/demo/index.html) is deployed separately at `/demo/`. Keep its existing `POAPS-Universe.mp4` and `poster.jpg` beside the HTML file on the host. The video documents an earlier Genesis build. The written guide covers Community Planets.
+
+Regenerate the documentation diagrams from the repository root with Graphviz.
+
+```sh
+dot -Tpng docs/architecture.dot -o docs/architecture.png
+dot -Tpng docs/roadmap.dot -o docs/roadmap.png
+```
+
 
 The static site serves the contents of `frontend/dist`. A separate Node.js application runs [backend/app.js](backend/app.js) under `/api`. Install its dependencies in `backend` with `npm ci`. Keep the application directory outside the public web root.
 
 - [GET /api/health](https://poaps.net/api/health) reports service status and network. The health endpoint reports the backend version 0.5.2 independently of the frontend release.
 - [GET /api/genesis](https://poaps.net/api/genesis) returns planet data. Adding `?preview=<public-address>` requests a simulation.
 - `POST /api/genesis` accepts a signed proposal or checks a transaction hash. The production handler expects the origin `https://poaps.net`.
-- `/api/chat` serves both rooms. Keep requests on one process for this demo because chat and pending proposals use process memory.
+- `/api/community?id=2` reads community stats. POST submits a contribution. Set `POAPS_DATA_DIR` to a separate writable directory outside the web root for each deployment. Both hosted instances use the filename `test.sqlite`. Back up this directory before deployment.
+- Set `POAPS_CHAT_ORIGIN` to the exact HTTPS origin without a trailing slash. It controls POST checks for all three endpoints. Use `https://test.poaps.net` for staging and `https://poaps.net` for production.
+- `/api/chat` serves Galaxy, Genesis and planet rooms. Keep requests on one process for this demo because chat and pending proposals use process memory.
 
 Chat names and wallet status are client-reported. The chat server does not authenticate wallet ownership. Avoid sharing private information.
 
 
 ## Who this is for and what comes next
 
-![Genesis and planet ownership are live. Community planets, profiles, rewards and NFTs are planned.](docs/roadmap.png)
+![Roadmap from Genesis to Community Planets and proposed future work](docs/roadmap.png)
 
 A community manager could use a shared planet to give members a reason to return between events. The first pilot would invite a community to a weekly challenge and measure how many first-time contributors return the following week. A second question is whether the organizer would sponsor another challenge.
 
-The current demo supports registration and ownership. **Planned work** includes owner-managed branding, playable colonies and chats for each community planet, server-validated gameplay and cross-device saves. We also plan to move routine health updates off-chain to reduce signing prompts. The current Genesis demo still requires a signed transaction for each contribution.
+Community planets and owner profiles are included in v0.8.0. Future work includes server-validated gameplay, cross-device saves and leaderboards. Genesis contributions still require a signed transaction.
 
 Future experiments include sponsored missions, claimable XLM and Stellar token rewards, dynamic NFT badges and additional galaxies. None of these rewards are available in this release.
