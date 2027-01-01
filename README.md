@@ -2,7 +2,7 @@
 
 **Where communities come alive.** | v0.8.0 · Community Planets | Stellar Hacks: Full Orbit
 
-[Release notes](docs/release-v0.8.0.md) · [Play the live demo](https://poaps.net/) · [Watch on YouTube (3:34)](https://youtu.be/5vuXP_96ZdI) · [How to play](https://poaps.net/demo/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
+[Release notes](docs/release-v0.8.0.md) · [Play the live demo](https://poaps.net/) · [Watch on YouTube (3:11)](https://youtu.be/9R7q6ehWg8I) · [How to play](https://poaps.net/demo/) · [Inspect Genesis](https://poaps.net/api/genesis) · [Verify a planet purchase](https://stellar.expert/explorer/testnet/tx/7b8ed452ef99e8f362181e84096220b8f3b2a84b6cb1a52cc2819c8fbc1c72f2)
 
 **What brings a community back after a campaign ends?** On Genesis, the first playable planet in POAPS Universe, everyone shares one health meter. Grow Solar Berries in your own colony, harvest them after 15 seconds and decide when to spend your energy to help the whole planet. Other players can see your contribution even if they have never visited your colony.
 
@@ -149,7 +149,7 @@ Select **Genesis → Play as Guest** or find Genesis under **Explore → Live**.
 To test blockchain contributions and planet purchases, connect Varial with a funded Stellar Testnet account. Use Testnet XLM only.
 
 - [Play the live demo](https://poaps.net/)
-- [Watch the YouTube demo (3:34)](https://youtu.be/5vuXP_96ZdI)
+- [Watch the YouTube demo (3:11)](https://youtu.be/9R7q6ehWg8I)
 - [Gameplay and planet purchase guides](https://poaps.net/demo/)
 
 ### Option 2 – Run locally
@@ -201,7 +201,7 @@ Run `node --test backend/community.test.mjs tests/chat.test.mjs` from the reposi
 
 ### Hosted deployment
 
-The [demo guide](docs/demo/index.html) is deployed separately at `/demo/`. Keep its existing `POAPS-Universe.mp4` and `poster.jpg` beside the HTML file on the host. The video documents an earlier Genesis build. The written guide covers Community Planets.
+The [demo guide](docs/demo/index.html) is deployed separately at `/demo/`. Place `POAPS-Universe-Full-Orbit.mp4` and `POAPS-Create-Your-Own-Planet.jpg` beside `index.html` on the host. The full demo covers Community Planets and signed Genesis contributions.
 
 Regenerate the documentation diagrams from the repository root with Graphviz.
 
